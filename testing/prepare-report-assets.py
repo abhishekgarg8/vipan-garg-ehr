@@ -14,6 +14,7 @@ OUT = ROOT / "public/reports"
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 COPIES = {
+    "nov-2026-lung-infection-reports.pdf": "2026-november-lung-infection-reports.pdf",
     "myeloma-review-30oct-2026.pdf": "2026-october-31-myeloma-final-report.pdf",
     "myelomareview-nov29-2026.pdf": "2026-november-28-myeloma-interim-report.pdf",
     "vipan garg myeloma report May 2026.pdf": "2026-may-myeloma-final-report.pdf",
