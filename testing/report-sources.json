@@ -1,5 +1,21 @@
 [
   {
+    "source": "myeloma-review-30oct-2026.pdf",
+    "sourceSha256": "ce26a0186da03168ba1c9a70279e09ece0c76222d4ffea7d8aee682bba25909b",
+    "file": "/reports/2026-october-31-myeloma-final-report.pdf",
+    "sha256": "ce26a0186da03168ba1c9a70279e09ece0c76222d4ffea7d8aee682bba25909b",
+    "pages": 14,
+    "transformation": "byte-identical copy"
+  },
+  {
+    "source": "myelomareview-nov29-2026.pdf",
+    "sourceSha256": "847506759c702f16a76a3b5b923d650da2100ae9c8caf70da38a4cc1b67fb452",
+    "file": "/reports/2026-november-28-myeloma-interim-report.pdf",
+    "sha256": "847506759c702f16a76a3b5b923d650da2100ae9c8caf70da38a4cc1b67fb452",
+    "pages": 8,
+    "transformation": "byte-identical copy"
+  },
+  {
     "source": "vipan garg myeloma report May 2026.pdf",
     "sourceSha256": "5a7d4ea2e0d5bd9793c7c178ffed2ef3f0c97f218d88c69002c3ab5361f02318",
     "file": "/reports/2026-may-myeloma-final-report.pdf",

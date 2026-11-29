@@ -1,11 +1,13 @@
 // Transcribed from primary reports. Dates are ISO calendar dates, never inferred from filenames.
-export type Analyte = "kappa" | "lambda" | "ratio" | "IgG" | "IgA" | "IgM" | "hemoglobin" | "anc" | "platelets" | "egfr" | "creatinine" | "tlc" | "calcium" | "albumin" | "ldh" | "beta2" | "mSpike" | "ife" | "potassium" | "phosphorus" | "uacr"
+export type Analyte = "kappa" | "lambda" | "ratio" | "IgG" | "IgA" | "IgM" | "hemoglobin" | "anc" | "platelets" | "egfr" | "creatinine" | "tlc" | "calcium" | "albumin" | "ldh" | "beta2" | "mSpike" | "ife" | "potassium" | "phosphorus" | "uacr" | "crp"
 export type ClinicalSource = { file: string; href: string; pageOffset?: number; singlePhysicalPage?: boolean }
 export const clinicalSources = {
   may: { file: "vipan garg myeloma report May 2026.pdf", href: "/reports/2026-may-myeloma-final-report.pdf" },
   july: { file: "444713279_Report_F_SL_2026-08-01T160203_report.pdf", href: "/reports/2026-july-myeloma-final-report.pdf", singlePhysicalPage: true },
   august: { file: "349fb33c-0c27-41f1-9c49-233ef8e8ff3a.pdf", href: "/reports/2026-august-myeloma-final-report.pdf" },
   october: { file: "2026-october-myeloma-final-report.pdf", href: "/reports/2026-october-myeloma-final-report.pdf" },
+  october31: { file: "myeloma-review-30oct-2026.pdf", href: "/reports/2026-october-31-myeloma-final-report.pdf" },
+  november: { file: "myelomareview-nov29-2026.pdf", href: "/reports/2026-november-28-myeloma-interim-report.pdf" },
   pgi: { file: "PGI Reports_merged.pdf", href: "/reports/2026-june-pgi-reports.pdf", pageOffset: -30 },
   discharge: { file: "discharge-summary_organized.pdf", href: "/reports/2026-july-pgi-discharge-original.pdf" },
   dec2024: { file: "Papa EHR/Mr Vipin Kumar Garg (1).pdf", href: "/reports/2024-december-23-nephrology-labs.pdf" },
@@ -21,7 +23,7 @@ export const clinicalSources = {
 type SourceId = keyof typeof clinicalSources
 export type ClinicalResult = {
   analyte: Analyte; raw: string; unit: string; reference?: string; value: number | null;
-  qualifier: "exact" | "<" | "uncertain" | "not-reported" | "text";
+  qualifier: "exact" | "<" | "uncertain" | "not-reported" | "pending" | "text";
   date: string; dateBasis: "specimen" | "requisition"; specimenDate: string | null;
   reportedDate: string | null; sourceId: SourceId; sourcePage: number; publishedPage: number;
   sourcePhysicalPage: number; note?: string;
@@ -39,16 +41,28 @@ function results(sourceId: SourceId, date: string, reportedDate: string | null, 
     specimenDate: dateBasis === "specimen" ? date : null, sourceId, sourcePage,
     sourcePhysicalPage: source.singlePhysicalPage ? 1 : sourcePage,
     publishedPage: sourcePage + (source.pageOffset ?? 0),
-    qualifier: raw.trim().startsWith("<") ? "<" : raw.startsWith("?") ? "uncertain" : raw === "-" ? "not-reported" : exactValue(raw) !== null ? "exact" : "text",
+    qualifier: raw.trim().startsWith("<") ? "<" : raw.startsWith("?") ? "uncertain" : raw === "-" ? "not-reported" : raw === "Pending" ? "pending" : exactValue(raw) !== null ? "exact" : "text",
   }))
 }
 
-export const panelDates = [
+export type PanelDate = {
+  sourceId: SourceId; specimenDate: string; specimenTime: string; reportedDate: string;
+  reportedTime: string | null; reportedTimesByPage?: Readonly<Record<number, string>>; status: "Final" | "Interim";
+}
+export const panelDates: readonly PanelDate[] = [
   { sourceId: "may", specimenDate: "2026-05-28", specimenTime: "09:18:00", reportedDate: "2026-05-30", reportedTime: "15:17:21", status: "Final" },
   { sourceId: "july", specimenDate: "2026-07-30", specimenTime: "09:02:00", reportedDate: "2026-08-01", reportedTime: "16:00:59", status: "Final" },
   { sourceId: "august", specimenDate: "2026-08-28", specimenTime: "07:49:00", reportedDate: "2026-08-31", reportedTime: "13:06:35", status: "Final" },
   { sourceId: "october", specimenDate: "2026-10-02", specimenTime: "09:01:00", reportedDate: "2026-10-05", reportedTime: "12:33:39", status: "Final" },
-] as const
+  { sourceId: "october31", specimenDate: "2026-10-31", specimenTime: "08:23:00", reportedDate: "2026-11-03", reportedTime: "16:05:49", status: "Final" },
+  { sourceId: "november", specimenDate: "2026-11-28", specimenTime: "15:47:00", reportedDate: "2026-11-29", reportedTime: null, status: "Interim", reportedTimesByPage: { 1: "09:57:31", 2: "09:57:31", 3: "09:57:37", 4: "09:57:40", 5: "09:57:43", 6: "09:57:49", 7: "09:57:49", 8: "09:57:49" } },
+]
+export const latestPanel = panelDates[panelDates.length - 1]
+export const latestFinalPanel = [...panelDates].reverse().find(panel => panel.status === "Final")!
+export function panelReportedTime(panel: PanelDate) {
+  const times = [...new Set(Object.values(panel.reportedTimesByPage ?? {}))].sort()
+  return panel.reportedTime ?? (times.length ? `${times[0]}-${times[times.length - 1]} (varies by page)` : "Not stated")
+}
 
 export const panelResults: ClinicalResult[] = [
   ...results("may", "2026-05-28", "2026-05-30", [
@@ -91,6 +105,30 @@ export const panelResults: ClinicalResult[] = [
     ["kappa", "< 0.56", "mg/L", 11, "3.30 - 19.40"], ["lambda", "1.37", "mg/L", 11, "5.71 - 26.30"],
     ["ratio", "Kappa lambda ratio cannot be calculated as the value of Kappa is < 0.56.", "", 11],
   ]),
+  ...results("october31", "2026-10-31", "2026-11-03", [
+    ["hemoglobin", "12.20", "g/dL", 1, "13.00 - 17.00"], ["anc", "1.45", "thou/mm3", 1, "2.00 - 7.00"],
+    ["tlc", "2.90", "thou/mm3", 1, "4.00 - 10.00"], ["platelets", "119", "thou/mm3", 2, "150.00 - 410.00"],
+    ["albumin", "4.37", "g/dL", 3, "3.20 - 4.60"], ["calcium", "9.06", "mg/dL", 3, "8.80 - 10.20"], ["ldh", "359.00", "U/L", 3, "120 - 246", "Result Rechecked, Please Correlate Clinically"],
+    ["creatinine", "1.48", "mg/dL", 5, "0.70 - 1.30"], ["egfr", "51", "mL/min/1.73m2", 5, ">59", "Lab-reported CKD-EPI 2021"],
+    ["crp", "42.40", "mg/L", 6, "<3.30", "Result Rechecked, Please Correlate Clinically."],
+    ["mSpike", "? 0.2", "g/dL", 7, undefined, "Suspicious non-discrete protein band in gamma globulin region, possibly Monoclonal gammopathy (p8)."],
+    ["ife", "IgG, Kappa", "", 9], ["beta2", "7281", "ng/mL", 10, "609.00 - 2366.00"],
+    ["IgG", "983.00", "mg/dL", 10, "650.00 - 1600.00"], ["IgM", "<21.0", "mg/dL", 10, "50.00 - 300.00"], ["IgA", "<33.0", "mg/dL", 11, "40.00 - 350.00"],
+    ["kappa", "1.02", "mg/L", 12, "3.30 - 19.40"], ["lambda", "1.50", "mg/L", 12, "5.71 - 26.30"], ["ratio", "0.680", "", 12, "0.26 - 1.65"],
+  ]),
+  ...results("november", "2026-11-28", "2026-11-29", [
+    ["hemoglobin", "12.30", "g/dL", 1, "13.00 - 17.00"], ["anc", "1.70", "thou/mm3", 1, "2.00 - 7.00"],
+    ["tlc", "3.50", "thou/mm3", 1, "4.00 - 10.00"], ["platelets", "164", "thou/mm3", 2, "150.00 - 410.00"],
+    ["albumin", "4.31", "g/dL", 3, "3.20 - 4.60"], ["calcium", "8.64", "mg/dL", 3, "8.80 - 10.20"], ["ldh", "338.00", "U/L", 3, "120 - 246"],
+    ["creatinine", "1.45", "mg/dL", 5, "0.70 - 1.30"], ["egfr", "52", "mL/min/1.73m2", 5, ">59", "Lab-reported CKD-EPI 2021"],
+    ["beta2", "5947", "ng/mL", 6, "609.00 - 2366.00"], ["IgG", "583.00", "mg/dL", 6, "650.00 - 1600.00"],
+    ["IgM", "<21.0", "mg/dL", 7, "50.00 - 300.00"], ["IgA", "<33.0", "mg/dL", 7, "40.00 - 350.00"],
+    ["kappa", "Pending", "", 8, undefined, "Result/s to follow: KAPPA / LAMBDA LIGHT CHAINS, FREE, SERUM"],
+    ["lambda", "Pending", "", 8, undefined, "Result/s to follow: KAPPA / LAMBDA LIGHT CHAINS, FREE, SERUM"],
+    ["ratio", "Pending", "", 8, undefined, "Result/s to follow: KAPPA / LAMBDA LIGHT CHAINS, FREE, SERUM"],
+    ["mSpike", "Pending", "", 8, undefined, "Result/s to follow: PROTEIN ELECTROPHORESIS, SERUM"],
+    ["ife", "Pending", "", 8, undefined, "Result/s to follow: IMMUNOTYPING, SERUM"],
+  ]),
 ]
 
 // Each tuple points to the original individual haemogram, not the generated summary on p30.
@@ -132,7 +170,7 @@ export const olderResults = [
 ]
 
 export const clinicalResults = [...olderResults, ...panelResults, ...inpatientResults].sort((a, b) => a.date.localeCompare(b.date))
-export const latestResults = panelResults.filter(result => result.sourceId === "october")
+export const latestResults = panelResults.filter(result => result.sourceId === latestPanel.sourceId)
 // Preserve legacy month labels, but correct their plotted limits from the original primary pages.
 export const historicalIgLimits = [
   { legacyLabel: "Dec 2024", analyte: "IgM", raw: "<21.0", specimenDate: "2024-11-29", reportedDate: "2024-12-04", file: "/reports/2024-nov-myeloma-panel-post-aki.pdf", page: 7 },
@@ -145,7 +183,7 @@ export function historicalIgChartValue(date: string, analyte: string, value: num
   return historicalIgLimits.some(limit => limit.legacyLabel === date && limit.analyte === analyte) ? null : value
 }
 export const clinicalLabels: Record<Analyte, string> = {
-  kappa: "Kappa FLC", lambda: "Lambda FLC", ratio: "Kappa/lambda ratio", IgG: "IgG", IgA: "IgA", IgM: "IgM", hemoglobin: "Hemoglobin", anc: "ANC", platelets: "Platelets", egfr: "eGFR", creatinine: "Creatinine", tlc: "Total leukocytes", calcium: "Calcium", albumin: "Albumin", ldh: "LDH", beta2: "Beta-2 microglobulin", mSpike: "M-spike", ife: "Immunofixation", potassium: "Potassium", phosphorus: "Phosphorus", uacr: "Urine albumin/creatinine",
+  kappa: "Kappa FLC", lambda: "Lambda FLC", ratio: "Kappa/lambda ratio", IgG: "IgG", IgA: "IgA", IgM: "IgM", hemoglobin: "Hemoglobin", anc: "ANC", platelets: "Platelets", egfr: "eGFR", creatinine: "Creatinine", tlc: "Total leukocytes", calcium: "Calcium", albumin: "Albumin", ldh: "LDH", beta2: "Beta-2 microglobulin", mSpike: "M-spike", ife: "Immunofixation", potassium: "Potassium", phosphorus: "Phosphorus", uacr: "Urine albumin/creatinine", crp: "C-reactive protein",
 }
 export function resultHref(result: ClinicalResult) { return `${clinicalSources[result.sourceId].href}#page=${result.publishedPage}` }
 export function shortDate(date: string) {

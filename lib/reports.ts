@@ -1,5 +1,7 @@
 export const reports = [
   // 2026
+  { id: "2026-november-28-myeloma-interim", year: "2026", date: "November 28", title: "Myeloma Panel - Interim Report (29 November)", file: "/reports/2026-november-28-myeloma-interim-report.pdf" },
+  { id: "2026-october-31-myeloma-final", year: "2026", date: "October 31", title: "Myeloma Panel - Final Report (3 November)", file: "/reports/2026-october-31-myeloma-final-report.pdf" },
   { id: "2026-october-myeloma-final", year: "2026", date: "October", title: "Myeloma Follow-up - Final Report (5 October)", file: "/reports/2026-october-myeloma-final-report.pdf" },
   { id: "2026-august-myeloma-final", year: "2026", date: "August 28", title: "Myeloma Panel - Final Report (31 August)", file: "/reports/2026-august-myeloma-final-report.pdf" },
   { id: "2026-july-myeloma-final", year: "2026", date: "July 30", title: "Myeloma Panel - Final Report (1 August)", file: "/reports/2026-july-myeloma-final-report.pdf" },

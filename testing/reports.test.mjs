@@ -25,6 +25,8 @@ function readReports(name) {
 const reports = readReports("reports")
 const allReports = [...reports, ...readReports("secondaryReports")]
 const additions = [
+  { id: "2026-november-28-myeloma-interim", year: "2026", date: "November 28", title: "Myeloma Panel - Interim Report (29 November)", file: "/reports/2026-november-28-myeloma-interim-report.pdf" },
+  { id: "2026-october-31-myeloma-final", year: "2026", date: "October 31", title: "Myeloma Panel - Final Report (3 November)", file: "/reports/2026-october-31-myeloma-final-report.pdf" },
   { id: "2026-october-myeloma-final", year: "2026", date: "October", title: "Myeloma Follow-up - Final Report (5 October)", file: "/reports/2026-october-myeloma-final-report.pdf" },
   { id: "2026-july-pgi-discharge", year: "2026", date: "July", title: "PGI Discharge Summary - Teclistamab Initiation", file: "/reports/2026-july-pgi-discharge-summary.pdf" },
 ]
@@ -36,7 +38,8 @@ for (const expected of additions) {
 }
 
 test("new 2026 panels are ordered by sample date above the older reports", () => {
-  assert.deepEqual(reports.slice(0, 7).map((report) => report.id), [
+  assert.deepEqual(reports.slice(0, 9).map((report) => report.id), [
+    "2026-november-28-myeloma-interim", "2026-october-31-myeloma-final",
     "2026-october-myeloma-final", "2026-august-myeloma-final", "2026-july-myeloma-final",
     "2026-july-pgi-discharge", "2026-june-pgi-reports", "2026-june-pre-teclista", "2026-may-myeloma-final",
   ])
@@ -44,8 +47,8 @@ test("new 2026 panels are ordered by sample date above the older reports", () =>
 
 test("all reviewed assets are catalogued and match the verified source manifest", () => {
   const assets = JSON.parse(readFileSync(new URL("./report-sources.json", import.meta.url), "utf8"))
-  assert.equal(assets.length, 16)
-  assert.equal(allReports.length, 51)
+  assert.equal(assets.length, 18)
+  assert.equal(allReports.length, 53)
   for (const asset of assets) {
     assert.ok(allReports.some((report) => report.file === asset.file), `Unlisted ${asset.file}`)
     const contents = readFileSync(new URL(`../public${asset.file}`, import.meta.url))
@@ -77,6 +80,16 @@ test("every report points to an existing nonempty public PDF", () => {
   }
 })
 
-test("the archive footer is updated to October 2026", () => {
-  assert.ok(source.includes("Last Updated: October 2026"))
+test("new report PDFs remain byte-identical with correct page counts", () => {
+  const assets = JSON.parse(readFileSync(new URL("./report-sources.json", import.meta.url), "utf8"))
+  for (const [filename, pages] of [["2026-october-31-myeloma-final-report.pdf", 14], ["2026-november-28-myeloma-interim-report.pdf", 8]]) {
+    const asset = assets.find((item) => item.file === `/reports/${filename}`)
+    assert.equal(asset.pages, pages)
+    assert.equal(asset.sha256, asset.sourceSha256)
+    assert.equal(asset.transformation, "byte-identical copy")
+  }
+})
+
+test("the archive footer is updated to November 2026", () => {
+  assert.ok(source.includes("Last Updated: November 2026"))
 })
