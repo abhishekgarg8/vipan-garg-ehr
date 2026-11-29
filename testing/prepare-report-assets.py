@@ -1,4 +1,4 @@
-"""Reproduce the October 2026 archive additions from the reviewed Downloads PDFs."""
+"""Reproduce reviewed archive additions from their original Downloads PDFs."""
 
 import hashlib
 import json
@@ -14,6 +14,8 @@ OUT = ROOT / "public/reports"
 logging.getLogger("pypdf").setLevel(logging.ERROR)
 
 COPIES = {
+    "myeloma-review-30oct-2026.pdf": "2026-october-31-myeloma-final-report.pdf",
+    "myelomareview-nov29-2026.pdf": "2026-november-28-myeloma-interim-report.pdf",
     "vipan garg myeloma report May 2026.pdf": "2026-may-myeloma-final-report.pdf",
     "349fb33c-0c27-41f1-9c49-233ef8e8ff3a.pdf": "2026-august-myeloma-final-report.pdf",
     "Papa EHR/Mr Vipin Kumar Garg (1).pdf": "2024-december-23-nephrology-labs.pdf",

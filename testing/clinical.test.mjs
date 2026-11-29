@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
+import { execFileSync } from "node:child_process"
 import test from "node:test"
 import React from "react"
 import { renderToStaticMarkup } from "react-dom/server"
@@ -21,6 +22,16 @@ const uiCompiled = ts.transpileModule(uiSource, { compilerOptions: { jsx: ts.Jsx
 const { immunoglobulinChartData, ClinicalTooltip } = new Function("React", ...Object.keys(clinical), `${uiCompiled}; return { immunoglobulinChartData, ClinicalTooltip };`)(React, ...Object.values(clinical))
 function tooltip(row, keys) {
   return renderToStaticMarkup(React.createElement(ClinicalTooltip, { active: true, label: row.date, payload: keys.map(key => ({ dataKey: key, name: key, value: row[key], payload: row })) }))
+}
+function homeMarkup() {
+  const body = pageAst.statements.filter(statement => !ts.isImportDeclaration(statement)).map(statement => statement.getText(pageAst)).join("\n")
+  const code = ts.transpileModule(body, { compilerOptions: { jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
+  const components = Object.fromEntries(["Card", "CardContent", "CardHeader", "CardTitle", "Badge"].map(name => [name, ({ children }) => React.createElement("div", null, children)]))
+  const charts = Object.fromEntries(["LineChart", "Line", "XAxis", "YAxis", "CartesianGrid", "Tooltip", "Legend", "ResponsiveContainer", "ReferenceLine", "FileText"].map(name => [name, () => null]))
+  const bindings = { React, ...clinical, ...components, ...charts, Link: ({ children, href }) => React.createElement("a", { href }, children), allReports: [] }
+  const exports = {}
+  new Function("exports", ...Object.keys(bindings), code)(exports, ...Object.values(bindings))
+  return renderToStaticMarkup(React.createElement(exports.default))
 }
 
 // Independently read from the final PDFs, not generated from application data.
@@ -52,8 +63,20 @@ const panels = [
     hemoglobin: ["12.80", 1], anc: ["0.91", 1], platelets: ["175", 2],
     creatinine: ["1.43", 5], beta2: ["8450", 9], mSpike: ["? 0.4", 6],
   }],
+  ["october31", "2026-10-31", "08:23:00", "2026-11-03", "16:05:49", {
+    kappa: ["1.02", 12], lambda: ["1.50", 12], ratio: ["0.680", 12], egfr: ["51", 5],
+    IgG: ["983.00", 10], IgA: ["<33.0", 11], IgM: ["<21.0", 10],
+    hemoglobin: ["12.20", 1], anc: ["1.45", 1], tlc: ["2.90", 1], platelets: ["119", 2],
+    albumin: ["4.37", 3], calcium: ["9.06", 3], ldh: ["359.00", 3], crp: ["42.40", 6],
+    creatinine: ["1.48", 5], beta2: ["7281", 10], mSpike: ["? 0.2", 7], ife: ["IgG, Kappa", 9],
+  }],
 ]
-const units = { kappa: "mg/L", lambda: "mg/L", ratio: "", egfr: "mL/min/1.73m2", IgG: "mg/dL", IgA: "mg/dL", IgM: "mg/dL", hemoglobin: "g/dL", anc: "thou/mm3", platelets: "thou/mm3", creatinine: "mg/dL", beta2: "ng/mL", mSpike: "g/dL" }
+const novemberMetrics = {
+  hemoglobin: ["12.30", 1], anc: ["1.70", 1], tlc: ["3.50", 1], platelets: ["164", 2],
+  albumin: ["4.31", 3], calcium: ["8.64", 3], ldh: ["338.00", 3], creatinine: ["1.45", 5], egfr: ["52", 5],
+  beta2: ["5947", 6], IgG: ["583.00", 6], IgA: ["<33.0", 7], IgM: ["<21.0", 7],
+}
+const units = { kappa: "mg/L", lambda: "mg/L", ratio: "", egfr: "mL/min/1.73m2", IgG: "mg/dL", IgA: "mg/dL", IgM: "mg/dL", hemoglobin: "g/dL", anc: "thou/mm3", tlc: "thou/mm3", platelets: "thou/mm3", creatinine: "mg/dL", beta2: "ng/mL", mSpike: "g/dL", ife: "", albumin: "g/dL", calcium: "mg/dL", ldh: "U/L", crp: "mg/L" }
 function oneResult(results, sourceId, date, analyte) {
   const matches = results.filter(result => result.sourceId === sourceId && result.date === date && result.analyte === analyte)
   assert.equal(matches.length, 1, `${sourceId} ${date} ${analyte} must appear exactly once`)
@@ -72,6 +95,63 @@ for (const [sourceId, date, specimenTime, reportedDate, reportedTime, metrics] o
     }
   })
 }
+
+test("November is an interim specimen-date panel with independently verified available results", () => {
+  const panel = panelDates.find(panel => panel.sourceId === "november")
+  assert.ok(panel)
+  assert.deepEqual([panel.specimenDate, panel.specimenTime, panel.reportedDate, panel.status], ["2026-11-28", "15:47:00", "2026-11-29", "Interim"])
+  assert.equal(panel.reportedTime, null, "Different page issue times must not become one fabricated panel timestamp")
+  assert.deepEqual(panel.reportedTimesByPage, { 1: "09:57:31", 2: "09:57:31", 3: "09:57:37", 4: "09:57:40", 5: "09:57:43", 6: "09:57:49", 7: "09:57:49", 8: "09:57:49" })
+  assert.equal(clinical.panelReportedTime(panel), "09:57:31-09:57:49 (varies by page)")
+  assert.equal(clinical.latestPanel, panel)
+  assert.equal(clinical.latestFinalPanel.sourceId, "october31")
+  for (const [analyte, [raw, page]] of Object.entries(novemberMetrics)) {
+    const row = oneResult(panelResults, "november", "2026-11-28", analyte)
+    assert.deepEqual([row.raw, row.value, row.unit, row.qualifier], [raw, raw.startsWith("<") ? null : Number(raw), units[analyte], raw.startsWith("<") ? "<" : "exact"], analyte)
+    assert.deepEqual([row.specimenDate, row.reportedDate, row.dateBasis], ["2026-11-28", "2026-11-29", "specimen"], analyte)
+    assert.deepEqual([row.sourcePage, row.publishedPage, row.sourcePhysicalPage], [page, page, page], analyte)
+  }
+})
+
+test("November pending FLC, SPE and IFE have page-8 provenance and never inherit October values", () => {
+  for (const analyte of ["kappa", "lambda", "ratio", "mSpike", "ife"]) {
+    const row = oneResult(panelResults, "november", "2026-11-28", analyte)
+    assert.match(row.raw, /pending|result.s to follow/i, analyte)
+    assert.equal(row.qualifier, "pending", analyte)
+    assert.equal(row.value, null, analyte)
+    assert.equal(chartValue(row), null, analyte)
+    assert.deepEqual([row.sourcePage, row.publishedPage, row.sourcePhysicalPage], [8, 8, 8], analyte)
+    assert.equal(resultHref(row), "/reports/2026-november-28-myeloma-interim-report.pdf#page=8")
+    assert.equal(row.reportedDate, "2026-11-29")
+  }
+  const uncertain = oneResult(panelResults, "october31", "2026-10-31", "mSpike")
+  assert.deepEqual([uncertain.raw, uncertain.qualifier, uncertain.value, chartValue(uncertain)], ["? 0.2", "uncertain", null, null])
+  assert.match(uncertain.note, /[Ss]uspicious non-discrete/)
+})
+
+test("new source links and source-page headers agree with collection dates, status and printed values", () => {
+  for (const [id, href, collected, reported, status, pageCount, metrics] of [
+    ["october31", "/reports/2026-october-31-myeloma-final-report.pdf", "31/10/2026", "3/11/2026", "Final", 14, panels.at(-1)[5]],
+    ["november", "/reports/2026-november-28-myeloma-interim-report.pdf", "28/11/2026", "29/11/2026", "Interim", 8, novemberMetrics],
+  ]) {
+    assert.equal(clinicalSources[id].href, href)
+    const file = new URL(`../public${href}`, import.meta.url).pathname
+    assert.match(execFileSync("pdfinfo", [file], { encoding: "utf8" }), new RegExp(`^Pages:\\s+${pageCount}$`, "m"))
+    const pages = new Map()
+    for (const [analyte, [raw, page]] of Object.entries(metrics)) {
+      if (!pages.has(page)) pages.set(page, execFileSync("pdftotext", ["-f", String(page), "-l", String(page), "-layout", file, "-"], { encoding: "utf8" }))
+      const text = pages.get(page)
+      assert.match(text, new RegExp(`Collected\\s+: ${collected.replaceAll("/", "\\/")}`))
+      assert.match(text, new RegExp(`Reported\\s+:\\s+${reported.replaceAll("/", "\\/")}`))
+      assert.match(text, new RegExp(`Report Status\\s+:\\s+${status}`))
+      assert.ok(text.replace(/\s/g, "").includes(raw.replace(/\s/g, "")), `${id} ${analyte} must occur on p${page}`)
+    }
+    if (id === "november") {
+      const pending = execFileSync("pdftotext", ["-f", "8", "-l", "8", "-layout", file, "-"], { encoding: "utf8" })
+      for (const text of ["Result/s to follow:", "PROTEIN ELECTROPHORESIS, SERUM", "KAPPA / LAMBDA LIGHT CHAINS, FREE, SERUM", "IMMUNOTYPING,"]) assert.ok(pending.includes(text), text)
+    }
+  }
+})
 
 // PGI primary chemistry/CBC pages 31-67 are published as pages 1-37, excluding p30's derived summary.
 // Date, original CBC page, Hb, platelet count, ANC, original chemistry page, Cr, K, Ca, phosphorus.
@@ -135,12 +215,12 @@ test("lab-specific references and PGI source annotations remain intact", () => {
   assert.equal(inpatientResults.some(result => result.analyte === "egfr"), false, "Do not derive an unreported PGI eGFR")
 })
 
-test("all six chart metrics include every panel once, in specimen-date order", () => {
+test("all chart metrics include every panel once, in specimen-date order", () => {
   for (const analyte of ["kappa", "egfr", "IgG", "IgA", "IgM", "hemoglobin", "anc", "platelets"]) {
     const series = chartSeries(analyte, [{ date: "Apr 2026", value: 1 }])
     const dates = series.map(point => point.sortKey)
     assert.deepEqual(dates, [...dates].sort())
-    for (const [sourceId, date] of panels) {
+    for (const [sourceId, date] of [...panels, ["november", "2026-11-28"]]) {
       const points = series.filter(point => point.result?.sourceId === sourceId)
       assert.equal(points.length, 1, `${sourceId} ${analyte}`)
       const result = oneResult(panelResults, sourceId, date, analyte)
@@ -157,7 +237,8 @@ test("clinical records have unique identities, valid chronology and resolvable P
   assert.equal(new Set(identities).size, identities.length)
   assert.deepEqual(clinicalResults.map(result => result.date), clinicalResults.map(result => result.date).sort())
   assert.ok(latestResults.length > 0)
-  assert.ok(latestResults.every(result => result.sourceId === "october" && result.date === "2026-10-02" && result.reportedDate === "2026-10-05"))
+  assert.ok(latestResults.every(result => result.sourceId === "november" && result.date === "2026-11-28" && result.reportedDate === "2026-11-29"))
+  assert.equal(latestResults.length, panelResults.filter(result => result.sourceId === "november").length)
   for (const source of Object.values(clinicalSources)) assert.equal(readFileSync(new URL(`../public${source.href}`, import.meta.url)).subarray(0, 5).toString(), "%PDF-", source.href)
   for (const result of clinicalResults) {
     assert.ok(Number.isInteger(result.publishedPage) && result.publishedPage > 0)
@@ -165,6 +246,36 @@ test("clinical records have unique identities, valid chronology and resolvable P
     if (result.reportedDate) assert.ok(result.reportedDate >= result.date)
   }
   assert.equal(shortDate("2026-10-02"), "2 Oct 2026")
+})
+
+test("new chart points append after 2 October without changing earlier measurements or substituting report dates", () => {
+  assert.deepEqual(panelDates.map(panel => panel.sourceId), ["may", "july", "august", "october", "october31", "november"])
+  for (const [analyte, expected] of Object.entries({
+    kappa: [null, 1.02, null], egfr: [53, 51, 52], IgG: [890, 983, 583],
+    hemoglobin: [12.8, 12.2, 12.3], anc: [0.91, 1.45, 1.70], platelets: [175, 119, 164],
+  })) {
+    const rows = chartSeries(analyte, []).slice(-3)
+    assert.deepEqual(rows.map(row => row.sortKey), ["2026-10-02", "2026-10-31", "2026-11-28"], analyte)
+    assert.deepEqual(rows.map(row => row.date), ["2 Oct 2026", "31 Oct 2026", "28 Nov 2026"], analyte)
+    assert.deepEqual(rows.map(row => row.value), expected, analyte)
+  }
+  assert.deepEqual(immunoglobulinChartData.slice(-3).map(row => [row.date, row.IgG, row.IgA, row.IgM]), [
+    ["2 Oct 2026", 890, null, null], ["31 Oct 2026", 983, null, null], ["28 Nov 2026", 583, null, null],
+  ])
+})
+
+test("new tooltips retain pending and censored states, raw precision and specimen/report dates", () => {
+  const november = immunoglobulinChartData.find(row => row.date === "28 Nov 2026")
+  assert.ok(november)
+  const html = tooltip(november, ["IgG", "IgA", "IgM"])
+  for (const text of ["IgG: 583.00 mg/dL", "IgA: &lt;33.0 mg/dL", "IgM: &lt;21.0 mg/dL", "Specimen: 2026-11-28", "source p. 6", "source p. 7", "reported 2026-11-29"]) assert.ok(html.includes(text), text)
+  const pending = oneResult(panelResults, "november", "2026-11-28", "kappa")
+  const pendingHtml = tooltip({ date: "28 Nov 2026", value: null, result: pending }, ["value"])
+  assert.match(pendingHtml, /Kappa FLC: (?:Pending|Result.s to follow)/i)
+  assert.match(pendingHtml, /Specimen: 2026-11-28; source p\. 8; reported 2026-11-29/)
+  assert.doesNotMatch(pendingHtml, /Kappa FLC: (?:0|1\.02)(?: |<)/)
+  const uncertain = oneResult(panelResults, "october31", "2026-10-31", "mSpike")
+  assert.match(tooltip({ date: "31 Oct 2026", value: null, result: uncertain }, ["value"]), /M-spike: \? 0\.2 g\/dL/)
 })
 
 test("historical Ig limits are explicitly keyed by date and analyte, with primary-page provenance", () => {
@@ -224,7 +335,34 @@ test("teclistamab doses match the signed original p3 and exclude later planned e
 })
 
 test("age is attributed and new narrative does not turn dated evidence into a current assessment", () => {
-  assert.match(pageSource, /Age \(2 Oct 2026 report\).*clinicalSources\.october\.href \+ "#page=1".*69 years/)
+  assert.match(homeMarkup(), /Age \(28 Nov 2026 specimen\)[\s\S]*?href="\/reports\/2026-november-28-myeloma-interim-report\.pdf#page=1">69 years/)
   for (const text of ["not a current-day assessment", "do not establish marrow MRD status or a treatment-response category", "No new disease stage is assigned", "Current medications and later planned teclistamab administrations are not confirmed"]) assert.ok(pageSource.includes(text), text)
   assert.doesNotMatch(pageSource, /Active Concerns as of May 2026|Not repeated since/)
+})
+
+test("rendered latest-panel narrative distinguishes interim availability from the last final report", () => {
+  const html = homeMarkup()
+  const markers = html.match(/<section id="markers">([\s\S]*?)<\/section>/)?.[1]
+  assert.ok(markers)
+  for (const pattern of [/28 Nov(?:ember)? 2026/, /29 Nov(?:ember)? 2026/, /Interim/, /Pending/, /#page=8/]) assert.match(markers, pattern)
+  assert.match(html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "", /records through 29 Nov(?:ember)? 2026/)
+  const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? ""
+  assert.match(footer, /29 Nov(?:ember)? 2026/)
+  assert.match(footer, /(?:latest|last) final panel (?:reported )?3 Nov(?:ember)? 2026/i)
+  assert.doesNotMatch(html, /Final report: 29 Nov(?:ember)? 2026|latest final panel 5 Oct(?:ober)? 2026/)
+})
+
+test("rendered charts and concerns keep the latest specimen date and source links consistent", () => {
+  const html = homeMarkup()
+  const charts = html.match(/<section id="charts">([\s\S]*?)<\/section>/)?.[1] ?? ""
+  const concerns = html.match(/<section id="concerns">([\s\S]*?)<\/section>/)?.[1] ?? ""
+  for (const section of [charts, concerns]) {
+    assert.match(section, /28 Nov(?:ember)? 2026/)
+    assert.match(section, /pending/i)
+    assert.ok(section.includes("/reports/2026-november-28-myeloma-interim-report.pdf"))
+  }
+  assert.ok(charts.includes("/reports/2026-november-28-myeloma-interim-report.pdf#page=8"))
+  assert.match(concerns, /31 Oct(?:ober)? 2026/)
+  assert.ok(concerns.includes("/reports/2026-october-31-myeloma-final-report.pdf"))
+  assert.doesNotMatch(html, /Dated source results through the 2 October 2026 specimen|Latest creatinine: 1\.43 mg\/dL/)
 })
