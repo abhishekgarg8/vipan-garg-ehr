@@ -1,5 +1,13 @@
 [
   {
+    "source": "nov-2026-lung-infection-reports.pdf",
+    "sourceSha256": "3e0fcf67ea4c60ee6cce8d4227bea40bea6b9e0dae3cb45b409a313cbef65d0b",
+    "file": "/reports/2026-november-lung-infection-reports.pdf",
+    "sha256": "3e0fcf67ea4c60ee6cce8d4227bea40bea6b9e0dae3cb45b409a313cbef65d0b",
+    "pages": 34,
+    "transformation": "byte-identical copy"
+  },
+  {
     "source": "myeloma-review-30oct-2026.pdf",
     "sourceSha256": "ce26a0186da03168ba1c9a70279e09ece0c76222d4ffea7d8aee682bba25909b",
     "file": "/reports/2026-october-31-myeloma-final-report.pdf",

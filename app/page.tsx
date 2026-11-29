@@ -578,11 +578,14 @@ export default function MedicalHistory() {
                 </TimelineEvent>
                 {panelDates.filter(panel => panel.sourceId !== "may").map(panel => {
                   const result = (analyte: Analyte) => panelResults.find(row => row.sourceId === panel.sourceId && row.analyte === analyte)!
-                  return <TimelineEvent key={panel.sourceId} date={shortDate(panel.specimenDate) + " (" + panel.status.toLowerCase() + " " + shortDate(panel.reportedDate) + ")"} title={panel.status + " Myeloma Follow-up Panel"} color="blue">
+                  return [panel.sourceId === "november" && <TimelineEvent key="lungInfection" date="November 2026" title="Lung Infection - Family-Reported History" color="orange">
+                    <p className="text-sm text-slate-600">Family reports a lung infection detected in November 2026 and treated with IV Tazact + levofloxacin for 7 days. This is a historical course, not confirmed ongoing antibiotic use.</p>
+                    <a className="text-sm text-blue-700 underline" href={clinicalSources.lungInfection.href}>Lung infection investigations and follow-up reports</a>
+                  </TimelineEvent>, <TimelineEvent key={panel.sourceId} date={shortDate(panel.specimenDate) + " (" + panel.status.toLowerCase() + " " + shortDate(panel.reportedDate) + ")"} title={panel.status + " Myeloma Follow-up Panel"} color="blue">
                     {result("kappa").qualifier === "pending" ? <p className="text-sm text-slate-600">Free light chains, serum protein electrophoresis and immunotyping: pending (results to follow, p. 8). No FLC, K/L ratio, M-spike or IFE result is available in this Interim report.</p> : <p className="text-sm text-slate-600">Kappa FLC {result("kappa").raw} mg/L; lambda {result("lambda").raw} mg/L. {result("ratio").value === null ? result("ratio").raw : "Reported K/L ratio: " + result("ratio").raw + "."} M-spike: {result("mSpike").raw} g/dL; IFE: {result("ife").raw}.</p>}
                     <p className="text-sm text-slate-600 mt-2">Hemoglobin {result("hemoglobin").raw} g/dL; ANC {result("anc").raw} ×10⁹/L; platelets {result("platelets").raw} ×10⁹/L. Lab-reported eGFR {result("egfr").raw} mL/min/1.73m².</p>
                     <a className="text-sm text-blue-700 underline" href={clinicalSources[panel.sourceId].href}>{panel.status} source report</a>
-                  </TimelineEvent>
+                  </TimelineEvent>]
                 })}
               </div>
             </CardContent>
@@ -645,6 +648,13 @@ export default function MedicalHistory() {
                       <td className="py-3 px-4">Step-up 0.06 and 0.3 mg/kg; full doses 1.5 mg/kg</td>
                       <td className="py-3 px-4">Documented doses only; no response category assigned here</td>
                       <td className="py-3 px-4">Four documented doses</td>
+                    </tr>
+                    <tr className="border-t">
+                      <td className="py-3 px-4 font-medium">Lung infection - historical course</td>
+                      <td className="py-3 px-4">November 2026</td>
+                      <td className="py-3 px-4">IV Tazact + levofloxacin</td>
+                      <td className="py-3 px-4">Family-reported treatment; not confirmed ongoing. <a className="text-blue-700 underline" href={clinicalSources.lungInfection.href}>Related lung infection reports</a></td>
+                      <td className="py-3 px-4">7 days (family report)</td>
                     </tr>
                   </tbody>
                 </table>
@@ -741,9 +751,10 @@ export default function MedicalHistory() {
                 <div className="py-3"><dt className="font-semibold">28 May - 28 November 2026: renal measurements</dt><dd className="text-slate-600 mt-1">Lab-reported eGFR: 34, 46, 52, 53, 51 and 52 mL/min/1.73m² on 28 May, 30 July, 28 August, 2 October, 31 October and 28 November respectively. Latest creatinine: 1.45 mg/dL (Interim). Inpatient chemistry reports give creatinine, not eGFR. <a href={clinicalSources.november.href + "#page=5"} className="text-blue-700 underline">Latest renal report, p. 5</a></dd></div>
                 <div className="py-3"><dt className="font-semibold">2 October 2026: other laboratory findings</dt><dd className="text-slate-600 mt-1">Beta-2 microglobulin 8450 ng/mL (609-2366); LDH 294.00 U/L (120-246); calcium 9.35 mg/dL (8.80-10.20). No new disease stage is assigned from beta-2 microglobulin alone. <a href={clinicalSources.october.href + "#page=9"} className="text-blue-700 underline">Beta-2, p. 9</a>; <a href={clinicalSources.october.href + "#page=3"} className="text-blue-700 underline">chemistry, p. 3</a>.</dd></div>
                 <div className="py-3"><dt className="font-semibold">31 October 2026: Final panel, reported 3 November</dt><dd className="text-slate-600 mt-1">Hemoglobin 12.20 g/dL, ANC 1.45 ×10⁹/L, total leukocytes 2.90 ×10⁹/L and platelets 119 ×10⁹/L. Kappa 1.02 mg/L, lambda 1.50 mg/L and reported K/L ratio 0.680; M-spike ? 0.2 g/dL, IFE IgG, Kappa. IgG 983.00 mg/dL, IgA &lt;33.0 and IgM &lt;21.0 mg/dL. Beta-2 microglobulin 7281 ng/mL; LDH 359.00 U/L; CRP 42.40 mg/L. <a href={clinicalSources.october31.href} className="text-blue-700 underline">Final report, pp. 1-12</a></dd></div>
+                <div className="py-3"><dt className="font-semibold">November 2026: family-reported lung infection</dt><dd className="text-slate-600 mt-1">Family reports detection in November and a 7-day course of IV Tazact + levofloxacin. Exact treatment dates, doses, clinical resolution and current antibiotic use are not established by this family report; no treatment effect is inferred from laboratory trends. <a href={clinicalSources.lungInfection.href} className="text-blue-700 underline">Related investigations and follow-up reports</a></dd></div>
                 <div className="py-3"><dt className="font-semibold">28 November 2026: Interim panel, issued 29 November</dt><dd className="text-slate-600 mt-1">Hemoglobin 12.30 g/dL, ANC 1.70 ×10⁹/L, total leukocytes 3.50 ×10⁹/L and platelets 164 ×10⁹/L. IgG 583.00 mg/dL, IgA &lt;33.0 and IgM &lt;21.0 mg/dL. Beta-2 microglobulin 5947 ng/mL; LDH 338.00 U/L; calcium 8.64 mg/dL; albumin 4.31 g/dL. FLC, protein electrophoresis and immunotyping remain pending; no final report date is established. <a href={clinicalSources.november.href} className="text-blue-700 underline">Interim report, pp. 1-8</a></dd></div>
                 <div className="py-3"><dt className="font-semibold">1 and 14 July 2026: inpatient platelet findings</dt><dd className="text-slate-600 mt-1">Platelets were printed as 26 ×10⁹/L on 1 July and 75 ×10⁹/L on 14 July; later outpatient values were 175 ×10⁹/L on 28 August and 2 October, 119 on 31 October and 164 on 28 November (Interim). No cause or treatment effect is inferred. <a href={clinicalSources.pgi.href + "#page=34"} className="text-blue-700 underline">1 July, p. 34</a>; <a href={clinicalSources.pgi.href + "#page=24"} className="text-blue-700 underline">14 July, p. 24</a>.</dd></div>
-                <div className="py-3"><dt className="font-semibold">Electrolytes and medication status are dated, not current</dt><dd className="text-slate-600 mt-1">Potassium was 6.60 meq/L on 31 March 2025, 5.70 meq/L on 27 August 2025, and 4.43 mmol/L on 14 July 2026. The October and November panels do not provide an updated potassium result. Current medications and later planned teclistamab administrations are not confirmed by these laboratory records.</dd></div>
+                <div className="py-3"><dt className="font-semibold">Electrolytes and medication status are dated, not current</dt><dd className="text-slate-600 mt-1">Potassium was 6.60 meq/L on 31 March 2025, 5.70 meq/L on 27 August 2025, and 4.43 mmol/L on 14 July 2026. The October and November myeloma panels do not provide an updated potassium result. Current medications and later planned teclistamab administrations are not confirmed by these laboratory records.</dd></div>
               </dl>
             </CardContent>
           </Card>

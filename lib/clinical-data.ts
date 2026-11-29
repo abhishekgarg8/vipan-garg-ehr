@@ -8,6 +8,7 @@ export const clinicalSources = {
   october: { file: "2026-october-myeloma-final-report.pdf", href: "/reports/2026-october-myeloma-final-report.pdf" },
   october31: { file: "myeloma-review-30oct-2026.pdf", href: "/reports/2026-october-31-myeloma-final-report.pdf" },
   november: { file: "myelomareview-nov29-2026.pdf", href: "/reports/2026-november-28-myeloma-interim-report.pdf" },
+  lungInfection: { file: "nov-2026-lung-infection-reports.pdf", href: "/reports/2026-november-lung-infection-reports.pdf" },
   pgi: { file: "PGI Reports_merged.pdf", href: "/reports/2026-june-pgi-reports.pdf", pageOffset: -30 },
   discharge: { file: "discharge-summary_organized.pdf", href: "/reports/2026-july-pgi-discharge-original.pdf" },
   dec2024: { file: "Papa EHR/Mr Vipin Kumar Garg (1).pdf", href: "/reports/2024-december-23-nephrology-labs.pdf" },
