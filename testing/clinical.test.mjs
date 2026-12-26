@@ -27,8 +27,9 @@ function homeMarkup() {
   const body = pageAst.statements.filter(statement => !ts.isImportDeclaration(statement)).map(statement => statement.getText(pageAst)).join("\n")
   const code = ts.transpileModule(body, { compilerOptions: { jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
   const components = Object.fromEntries(["Card", "CardContent", "CardHeader", "CardTitle", "Badge"].map(name => [name, ({ children }) => React.createElement("div", null, children)]))
-  const charts = Object.fromEntries(["LineChart", "Line", "XAxis", "YAxis", "CartesianGrid", "Tooltip", "Legend", "ResponsiveContainer", "ReferenceLine", "FileText"].map(name => [name, () => null]))
-  const bindings = { React, ...clinical, ...components, ...charts, Link: ({ children, href }) => React.createElement("a", { href }, children), allReports: [] }
+  const charts = Object.fromEntries(["LineChart", "Line", "XAxis", "YAxis", "CartesianGrid", "Tooltip", "Legend", "ResponsiveContainer", "ReferenceLine", "FileText", "Activity", "Printer"].map(name => [name, () => null]))
+  // Render every detail section for the source and chronology checks, regardless of the active URL.
+  const bindings = { React, HistoryView: ({ children }) => children, ...clinical, ...components, ...charts, Link: ({ children, href }) => React.createElement("a", { href }, children), allReports: [] }
   const exports = {}
   new Function("exports", ...Object.keys(bindings), code)(exports, ...Object.values(bindings))
   return renderToStaticMarkup(React.createElement(exports.default))
