@@ -17,7 +17,7 @@ import {
 import Link from "next/link"
 import { FileText } from "lucide-react"
 import { allReports } from "@/lib/reports"
-import { chartSeries, chartValue, clinicalLabels, clinicalSources, historicalIgChartValue, historicalIgLimits, latestFinalPanel, latestPanel, latestResults, panelDates, panelReportedTime, panelResults, resultHref, shortDate, teclistamabRecord, type Analyte, type ClinicalResult } from "@/lib/clinical-data"
+import { chartSeries, chartValue, clinicalLabels, clinicalSources, decemberReport, decemberResults, historicalIgChartValue, historicalIgLimits, latestFinalPanel, latestPanel, latestResults, legacySortKey, panelDates, panelReportedTime, panelResults, resultHref, shortDate, teclistamabRecord, type Analyte, type ClinicalResult } from "@/lib/clinical-data"
 
 // Historical month-level summaries retained; exact specimen dates were not established for these arrays.
 const kappaFLCData = [
@@ -31,7 +31,6 @@ const kappaFLCData = [
   { date: "May 2024", value: 21, event: "During salvage" },
   { date: "Dec 2024", value: 20.31, event: "Post-AKI" },
   { date: "Feb 2025", value: 46.57, event: "Maintenance" },
-  { date: "May 2025", value: 48.70, event: "Maintenance" },
   { date: "Aug 2025", value: 38.71, event: "Maintenance" },
   { date: "Dec 2025", value: 37.53, event: "Maintenance" },
   { date: "Apr 2026", value: 97.65, event: "Disease escape" },
@@ -41,10 +40,7 @@ const eGFRData = [
   { date: "Jan 2023", value: 80, status: "Normal" },
   { date: "Aug 2023", value: 60, status: "Mild decline" },
   { date: "Dec 2023", value: 59, status: "Borderline" },
-  { date: "Sep 2024", value: 10, status: "Severe AKI" },
   { date: "Feb 2025", value: 40, status: "G3b CKD" },
-  { date: "May 2025", value: 39, status: "G3b CKD" },
-  { date: "Jul 2025", value: 38.74, status: "G3b CKD" },
   { date: "Aug 2025", value: 43, status: "G3b CKD" },
   { date: "Sep 2025", value: 40.26, status: "G3b CKD" },
   { date: "Oct 2025", value: 41.62, status: "G3b CKD" },
@@ -59,7 +55,6 @@ const eGFRData = [
 const immunoglobulinData = [
   { date: "Dec 2024", IgG: 684, IgA: 33, IgM: 21 },
   { date: "Feb 2025", IgG: 736, IgA: 52.7, IgM: 21 },
-  { date: "May 2025", IgG: 656, IgA: 36.6, IgM: 28.4 },
   { date: "Aug 2025", IgG: 515, IgA: 59.1, IgM: 21 },
   { date: "Apr 2026", IgG: 752, IgA: 88.4, IgM: 21 },
 ]
@@ -69,9 +64,7 @@ const hemoglobinData = [
   { date: "May 2023", value: 11.7 },
   { date: "Aug 2023", value: 11.0 },
   { date: "Dec 2023", value: 10.4 },
-  { date: "Feb 2025", value: 10.6 },
-  { date: "May 2025", value: 11.9 },
-  { date: "Jul 2025", value: 12.2 },
+  { date: "Feb 2025", value: 11.9 },
   { date: "Aug 2025", value: 11.1 },
   { date: "Sep 2025", value: 11.4 },
   { date: "Oct 2025", value: 11.3 },
@@ -85,8 +78,6 @@ const hemoglobinData = [
 
 const ancData = [
   { date: "Feb 2025", value: 1.73 },
-  { date: "May 2025", value: 1.63 },
-  { date: "Jul 2025", value: 1.69 },
   { date: "Aug 2025", value: 1.48 },
   { date: "Sep 2025", value: 1.60 },
   { date: "Oct 2025", value: 1.56 },
@@ -100,8 +91,6 @@ const ancData = [
 
 const plateletData = [
   { date: "Feb 2025", value: 167 },
-  { date: "May 2025", value: 102 },
-  { date: "Jul 2025", value: 195 },
   { date: "Aug 2025", value: 141 },
   { date: "Sep 2025", value: 200 },
   { date: "Oct 2025", value: 131 },
@@ -120,7 +109,7 @@ export default function MedicalHistory() {
       <header className="bg-slate-900 text-white py-8 px-4">
         <div className="max-w-5xl mx-auto">
           <h1 className="text-2xl sm:text-3xl font-bold">Vipan Kumar Garg - Medical History</h1>
-          <p className="text-slate-300 mt-1">Multiple Myeloma Patient - records through {shortDate(latestPanel.reportedDate)} ({latestPanel.status} report)</p>
+          <p className="text-slate-300 mt-1">Multiple Myeloma Patient - records through {shortDate(decemberReport.reportedDate)}</p>
         </div>
       </header>
 
@@ -165,7 +154,7 @@ export default function MedicalHistory() {
                   <table className="w-full text-sm">
                     <tbody>
                       <tr className="border-b"><td className="py-2 text-slate-500">Name</td><td className="py-2 font-medium">Vipan Kumar Garg (= Vipin Kumar Garg)</td></tr>
-                      <tr className="border-b"><td className="py-2 text-slate-500">Age ({shortDate(latestPanel.specimenDate)} specimen)</td><td className="py-2 font-medium"><a className="text-blue-700 underline" href={clinicalSources[latestPanel.sourceId].href + "#page=1"}>69 years</a></td></tr>
+                      <tr className="border-b"><td className="py-2 text-slate-500">Age ({shortDate(decemberReport.specimenDate)} specimen)</td><td className="py-2 font-medium"><a className="text-blue-700 underline" href={clinicalSources.december.href + "#page=1"}>69 years</a></td></tr>
                       <tr className="border-b"><td className="py-2 text-slate-500">Height / Weight</td><td className="py-2 font-medium">5&apos;11&quot; / 74 kg (165 lbs)</td></tr>
                       <tr><td className="py-2 text-slate-500">Blood Type</td><td className="py-2 font-medium">B+ve</td></tr>
                     </tbody>
@@ -359,6 +348,7 @@ export default function MedicalHistory() {
                   color="red"
                 >
                   <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
+                    <li><a className="text-blue-700 underline" href="/reports/2024-apr-amrita-bmt-summary.pdf#page=2">10 February medical oncology consultation at Amrita</a></li>
                     <li>Bone Marrow Biopsy: Active myeloma infiltration confirmed</li>
                     <li>PET: Metabolically active lytic lesions (right 6th rib, left 8th rib, D6)</li>
                     <li>Left lung: fibronodules (infection/inflammation, NOT myeloma)</li>
@@ -372,7 +362,7 @@ export default function MedicalHistory() {
                   color="purple"
                 >
                   <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
-                    <li>Doctors recommended <strong>CAR-T therapy urgently</strong> as best option</li>
+                    <li>The <a className="text-blue-700 underline" href="/reports/2024-apr-ehr-history-car-t-bmt.pdf#page=3">history through March</a> records a recommendation for CAR-T therapy.</li>
                     <li>Patient NOT eligible for ASCT (autologous stem cell transplant)</li>
                     <li>CAR-T not available in India at the time — could not be administered</li>
                   </ul>
@@ -385,6 +375,14 @@ export default function MedicalHistory() {
                   color="blue"
                 >
                   <p className="text-sm text-slate-600">6 cycles of Inj Carfilzomib + Inj Daratumumab + Inj Zoledronic + Tab Pomalidomide until 04.09.2024</p>
+                </TimelineEvent>
+
+                <TimelineEvent date="June–August 2024" title="Kidney and myeloma monitoring" color="blue">
+                  <ul className="space-y-2 text-sm text-slate-600">
+                    <li><a className="text-blue-700 underline" href={clinicalSources.june2024.href}>6 June kidney panel</a> showed creatinine 1.69 mg/dL and CKD-EPI eGFR 43.77 mL/min/1.73m².</li>
+                    <li><a className="text-blue-700 underline" href={clinicalSources.july2024.href}>19 July interim panel</a> reported kappa FLC 18.66 mg/L and no visible M-spike. Immunotyping was pending on 20 July.</li>
+                    <li><a className="text-blue-700 underline" href={clinicalSources.august2024.href}>20 August blood and urine profile</a> recorded hemoglobin 11.9 g/dL and creatinine 1.27 mg/dL.</li>
+                  </ul>
                 </TimelineEvent>
 
                 {/* September 2024 */}
@@ -402,6 +400,14 @@ export default function MedicalHistory() {
                   </ul>
                 </TimelineEvent>
 
+                <TimelineEvent date="September–October 2024" title="Blood counts, protein studies and kidney follow-up" color="blue">
+                  <ul className="space-y-2 text-sm text-slate-600">
+                    <li>The <a className="text-blue-700 underline" href={clinicalSources.september3.href}>3 September CBC</a> records a corrected platelet count of 135 ×10⁹/L. Synergy Hospital issued <a className="text-blue-700 underline" href="/reports/2024-september-07-synergy-orders.pdf">inpatient orders on 7 September</a>.</li>
+                    <li>For the <a className="text-blue-700 underline" href="/reports/2024-sep-renal-hospitalization.pdf#page=90">11 September Medanta sample</a>, the <a className="text-blue-700 underline" href={clinicalSources.medantaSpep.href + "#page=1"}>electrophoresis sheet dated 12 September</a> shows no M-spike. The <a className="text-blue-700 underline" href={clinicalSources.medantaSpep.href + "#page=2"}>13 September immunofixation sheet</a> shows no monoclonal bands.</li>
+                    <li>Creatinine was <a className="text-blue-700 underline" href={clinicalSources.septemberMax.href + "#page=5"}>5.23 mg/dL on 26 September</a>, <a className="text-blue-700 underline" href={clinicalSources.septemberMax.href + "#page=8"}>5.39 on 30 September</a> and <a className="text-blue-700 underline" href={clinicalSources.october2024.href}>3.71 on 7 October</a>.</li>
+                  </ul>
+                </TimelineEvent>
+
                 {/* Dec 2024 - Aug 2025 */}
                 <TimelineEvent 
                   date="December 2024 – August 2025" 
@@ -412,20 +418,27 @@ export default function MedicalHistory() {
                     <p><strong>Maintenance from Jan 2025:</strong> Daratumumab + Tab Pomalidomide</p>
                     <p><strong>Aug 2025 plan:</strong> Daratumumab 1200mg monthly, Denosumab 120mg every 3 months, Pomalidomide 2mg (3 weeks on / 1 week off)</p>
                     <div className="bg-amber-50 border border-amber-200 rounded p-3 mt-2">
-                      <p><strong>Feb 2025 MRD:</strong> Nil / no residual clonal plasma cells detected (~4.8 million events)</p>
+                      <p><strong><a className="text-blue-700 underline" href="/reports/2025-feb-myeloma-panel-mrd.pdf#page=14">Feb 2025 MRD</a></strong> · Nil / no residual clonal plasma cells detected (~4.8 million events)</p>
                       <p className="text-amber-700 mt-1 text-xs">Note: Serum markers still showed persistent low-level IgG-kappa disease</p>
                     </div>
                   </div>
                 </TimelineEvent>
 
+                <TimelineEvent date="21 May 2025" title="Myeloma and kidney panels" color="blue">
+                  <div className="space-y-2 text-sm text-slate-600">
+                    <p>The <a className="text-blue-700 underline" href={clinicalSources.mayPanel2025.href}>09:21 myeloma sample</a> showed hemoglobin 10.60 g/dL, kappa FLC 48.70 mg/L and a reported K/L ratio of 2.530. The final report of 24 May marked the M-spike as uncertain (? 0.2 g/dL).</p>
+                    <p>Lab-reported eGFR was 39 mL/min/1.73m² at 09:21 and 37 mL/min/1.73m² in the separate <a className="text-blue-700 underline" href={clinicalSources.may2025.href}>09:23 kidney sample</a>.</p>
+                  </div>
+                </TimelineEvent>
+
                 {/* August 2025 */}
                 <TimelineEvent 
-                  date="August 2025" 
-                  title="Comprehensive Myeloma Panel (Dr. Lal PathLabs)"
+                  date="20 August 2025"
+                  title="Interim Myeloma Panel (Dr. Lal PathLabs)"
                   color="blue"
                 >
                   <div className="text-sm text-slate-600 space-y-2">
-                    <p><strong>Key findings:</strong></p>
+                    <p>Immunotyping was pending in the <a className="text-blue-700 underline" href="/reports/2025-aug-myeloma-screening-panel.pdf#page=13">21 August interim report</a>.</p>
                     <ul className="list-disc list-inside space-y-1">
                       <li>Beta-2 Microglobulin: <strong>10,244 ng/mL</strong></li>
                       <li>Kappa FLC: 38.71 mg/L (2x ULN)</li>
@@ -444,6 +457,7 @@ export default function MedicalHistory() {
                   color="blue"
                 >
                   <div className="text-sm text-slate-600 space-y-2">
+                    <p><a className="text-blue-700 underline" href={clinicalSources.july2025.href}>23 July kidney function and CBC</a> and <a className="text-blue-700 underline" href="/reports/2025-kft-cbc.pdf">25 December follow-up</a>.</p>
                     <div className="bg-green-50 border border-green-200 rounded p-3">
                       <p className="font-medium text-green-800">Positive trend:</p>
                       <ul className="list-disc list-inside mt-1 text-green-700">
@@ -455,7 +469,7 @@ export default function MedicalHistory() {
                       <p className="font-medium text-red-800">Concerns:</p>
                       <ul className="list-disc list-inside mt-1 text-red-700">
                         <li>Potassium rising: 4.91 → <strong>6.25 mmol/L (CRITICAL)</strong></li>
-                        <li>ANC persistently neutropenic (1.48–1.69)</li>
+                        <li>ANC was 1.69 on 23 July, 2.8 on 24 November and 2.21 ×10⁹/L on 25 December.</li>
                       </ul>
                     </div>
                   </div>
@@ -559,7 +573,7 @@ export default function MedicalHistory() {
                         <li>Immunophenotype: CD38+, CD56+, CD117+, cytoKappa+</li>
                       </ul>
                     </div>
-                    <p className="text-xs text-slate-500 italic mt-2">Dated marrow findings; no subsequent marrow assessment is established by the new serum panels.</p>
+                    <p className="text-xs text-slate-500 mt-2">The <a className="text-blue-700 underline" href="/reports/bone-marrow-may-2026.pdf">April marrow and flow cytometry reports</a> are the most recent marrow assessment in this archive.</p>
                   </div>
                 </TimelineEvent>
 
@@ -571,12 +585,13 @@ export default function MedicalHistory() {
                   <p className="text-sm text-slate-600">Signed source records document admission on 27 June and discharge on 15 July. Teclistamab doses are documented on 30 June, 3 July, 7 July and 14 July. Later listed doses were plans, not confirmed administrations.</p>
                   <p className="text-sm text-slate-600 mt-2">Inpatient source labs include 11, 13 and 14 July. On 14 July: hemoglobin 11.1 g/dL, ANC 3.9 ×10⁹/L, platelets 75 ×10⁹/L; creatinine 1.35 mg/dL, potassium 4.43 mmol/L. These are requisition dates; no eGFR is reported in these inpatient pages.</p>
                   <div className="flex flex-wrap gap-3 mt-2 text-sm text-blue-700 underline">
+                    <a href="/reports/2026-july-pgi-treatment-plans.pdf">June and July treatment plans</a>
                     <a href={clinicalSources.discharge.href}>Signed discharge source, pp. 1-3</a>
                     <a href={clinicalSources.pgi.href + "#page=24"}>14 July haemogram, p. 24</a>
                     <a href={clinicalSources.pgi.href + "#page=1"}>14 July chemistry, p. 1</a>
                   </div>
                 </TimelineEvent>
-                {panelDates.filter(panel => panel.sourceId !== "may").map(panel => {
+                {panelDates.filter(panel => panel.specimenDate > teclistamabRecord.dischargeDate).map(panel => {
                   const result = (analyte: Analyte) => panelResults.find(row => row.sourceId === panel.sourceId && row.analyte === analyte)!
                   return [panel.sourceId === "november" && <TimelineEvent key="lungInfection" date="November 2026" title="Lung Infection - Family-Reported History" color="orange">
                     <p className="text-sm text-slate-600">Family reports a lung infection detected in November 2026 and treated with IV Tazact + levofloxacin for 7 days. This is a historical course, not confirmed ongoing antibiotic use.</p>
@@ -587,6 +602,11 @@ export default function MedicalHistory() {
                     <a className="text-sm text-blue-700 underline" href={clinicalSources[panel.sourceId].href}>{panel.status} source report</a>
                   </TimelineEvent>]
                 })}
+                <TimelineEvent date={shortDate(decemberReport.specimenDate)} title="Kidney function, CRP, urinalysis and provisional CBC" color="orange">
+                  <p className="text-sm text-slate-600">Max Lab flagged total leukocytes of 2.0 ×10⁹/L as critical. The differential was pending and no ANC was reported. Hemoglobin was 11.5 g/dL and platelets were 172 ×10⁹/L.</p>
+                  <p className="text-sm text-slate-600 mt-2">Creatinine was 1.29 mg/dL, CKD-EPI eGFR was 59.57 mL/min/1.73m² and CRP was 54.4 mg/L. Urine protein was reported as trace.</p>
+                  <a className="text-sm text-blue-700 underline" href={clinicalSources.december.href}>21 December laboratory report</a>
+                </TimelineEvent>
               </div>
             </CardContent>
           </Card>
@@ -662,7 +682,7 @@ export default function MedicalHistory() {
               <div className="mt-4 space-y-2 text-sm text-slate-600">
                 <p><strong>Documented administration:</strong> {teclistamabRecord.documentedDoses.map(dose => shortDate(dose.date) + ": " + dose.mgPerKg + " mg/kg (" + dose.mg + " mg)").join("; ")}.</p>
                 <p>{teclistamabRecord.laterDoses} The reviewed records do not establish the current regimen or continued use of older maintenance/supportive medications.</p>
-                <a className="text-blue-700 underline" href={clinicalSources.discharge.href + "#page=3"}>Signed dose schedule, p. 3</a>
+                <p>The <a className="text-blue-700 underline" href="/reports/2026-july-pgi-treatment-plans.pdf">handwritten treatment plans</a> list different dose amounts from the <a className="text-blue-700 underline" href={clinicalSources.discharge.href + "#page=3"}>signed discharge schedule, p. 3</a>. The administration history above follows the discharge schedule.</p>
               </div>
             </CardContent>
           </Card>
@@ -679,19 +699,15 @@ export default function MedicalHistory() {
             </CardHeader>
             <CardContent className="space-y-6">
               <div>
-                <h3 className="font-semibold text-slate-900">Latest Serum and Blood Results ({latestPanel.status})</h3>
-                <p className="text-sm text-slate-600 mt-1 mb-3">Specimen: {shortDate(latestPanel.specimenDate)} at {latestPanel.specimenTime}. {latestPanel.status} report issued: {shortDate(latestPanel.reportedDate)} at {panelReportedTime(latestPanel)}. Values and reference intervals below are transcribed from that report, not a current-day assessment.</p>
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[540px] text-sm">
-                    <thead><tr className="bg-slate-100">{["Marker", "Reported result", "Reference interval", "Source"].map(label => <th key={label} scope="col" className="text-left py-2 px-3 font-medium">{label}</th>)}</tr></thead>
-                    <tbody>{latestResults.map(result => <tr key={result.analyte} className="border-b">
-                      <th scope="row" className="text-left py-2 px-3 font-medium">{clinicalLabels[result.analyte]}</th>
-                      <td className="py-2 px-3 max-w-xs">{result.raw} {result.unit}{result.note && (result.analyte === "mSpike" || result.qualifier === "pending") && <p className="text-xs text-slate-500 mt-1">{result.note}</p>}</td>
-                      <td className="py-2 px-3">{result.reference ?? "Not stated"}</td>
-                      <td className="py-2 px-3"><a className="text-blue-700 underline whitespace-nowrap" href={resultHref(result)} aria-label={clinicalLabels[result.analyte] + " source page " + result.publishedPage}>p. {result.publishedPage}</a></td>
-                    </tr>)}</tbody>
-                  </table>
-                </div>
+                <h3 className="font-semibold text-slate-900">Latest labs · {shortDate(decemberReport.specimenDate)}</h3>
+                <p className="text-sm text-slate-600 mt-1">Max Lab collected these samples at {decemberReport.specimenTime} and issued the results at {panelReportedTime(decemberReport)} on the same day. The report covers kidney function, blood counts, CRP and urinalysis.</p>
+                <p className="my-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"><strong>Provisional CBC.</strong> The laboratory flagged the white blood cell count as critical. The differential was pending and no ANC was reported. <a className="underline" href={clinicalSources.december.href + "#page=4"}>View page 4</a></p>
+                <ResultsTable results={decemberResults} />
+              </div>
+              <div>
+                <h3 className="font-semibold text-slate-900">Latest myeloma panel · {shortDate(latestPanel.specimenDate)} ({latestPanel.status})</h3>
+                <p className="text-sm text-slate-600 mt-1 mb-3">The lab collected this sample at {latestPanel.specimenTime} and issued the interim report on {shortDate(latestPanel.reportedDate)} at {panelReportedTime(latestPanel)}. These are dated results, not a current-day assessment. The December labs did not include the pending myeloma tests.</p>
+                <ResultsTable results={latestResults} />
                 <p className="text-xs text-slate-500 mt-3">Reporting limits (&lt;), uncertain results (?) and pending tests are retained without numeric substitution. These serum results do not establish marrow MRD status or a treatment-response category.</p>
               </div>
               {/* MRD Timeline */}
@@ -701,16 +717,16 @@ export default function MedicalHistory() {
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="bg-slate-100">
-                        <th className="text-left py-2 px-3 font-medium">Date</th>
-                        <th className="text-left py-2 px-3 font-medium">MRD Result</th>
-                        <th className="text-left py-2 px-3 font-medium">Context</th>
+                        <th className="text-left py-2 px-1 sm:px-3 font-medium">Date</th>
+                        <th className="text-left py-2 px-1 sm:px-3 font-medium">MRD Result</th>
+                        <th className="text-left py-2 px-1 sm:px-3 font-medium">Context</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr className="border-b"><td className="py-2 px-3">Dec 2022</td><td className="py-2 px-3"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">NEGATIVE</Badge></td><td className="py-2 px-3">Post-DaraVCD induction</td></tr>
-                      <tr className="border-b"><td className="py-2 px-3">Aug 2023</td><td className="py-2 px-3"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">NEGATIVE</Badge></td><td className="py-2 px-3">Sustained remission</td></tr>
-                      <tr className="border-b"><td className="py-2 px-3">Feb 2025</td><td className="py-2 px-3"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">Nil</Badge></td><td className="py-2 px-3">On Dara+Poma maintenance</td></tr>
-                      <tr><td className="py-2 px-3 font-medium">Apr 2026</td><td className="py-2 px-3"><Badge className="bg-red-100 text-red-800 hover:bg-red-100">POSITIVE 0.0017%</Badge></td><td className="py-2 px-3">Flow cytometry result dated April 2026</td></tr>
+                      <tr className="border-b"><td className="py-2 px-1 sm:px-3">Dec 2022</td><td className="py-2 px-1 sm:px-3"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">NEGATIVE</Badge></td><td className="py-2 px-1 sm:px-3">Post-DaraVCD induction</td></tr>
+                      <tr className="border-b"><td className="py-2 px-1 sm:px-3">Aug 2023</td><td className="py-2 px-1 sm:px-3"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">NEGATIVE</Badge></td><td className="py-2 px-1 sm:px-3">Sustained remission</td></tr>
+                      <tr className="border-b"><td className="py-2 px-1 sm:px-3"><a className="text-blue-700 underline" href="/reports/2025-feb-myeloma-panel-mrd.pdf#page=14">18 Feb 2025</a></td><td className="py-2 px-1 sm:px-3"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">Nil</Badge></td><td className="py-2 px-1 sm:px-3">On Dara+Poma maintenance</td></tr>
+                      <tr><td className="py-2 px-1 sm:px-3 font-medium"><a className="text-blue-700 underline" href="/reports/bone-marrow-may-2026.pdf#page=2">25 Apr 2026</a></td><td className="py-2 px-1 sm:px-3"><Badge className="whitespace-normal text-center bg-red-100 text-red-800 hover:bg-red-100">POSITIVE 0.0017%</Badge></td><td className="py-2 px-1 sm:px-3">Flow cytometry result dated April 2026</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -732,6 +748,7 @@ export default function MedicalHistory() {
                       <tr className="border-b"><td className="py-2 px-3">Jun 2022</td><td className="py-2 px-3">Elevated</td><td className="py-2 px-3">MM confirmed (diagnosis)</td></tr>
                       <tr className="border-b"><td className="py-2 px-3">Dec 2022</td><td className="py-2 px-3">Minimal</td><td className="py-2 px-3">MRD negative</td></tr>
                       <tr className="border-b"><td className="py-2 px-3">Feb 2024</td><td className="py-2 px-3">Elevated</td><td className="py-2 px-3">Active infiltration (relapse)</td></tr>
+                      <tr className="border-b"><td className="py-2 px-3"><a className="text-blue-700 underline" href="/reports/2025-feb-myeloma-panel-mrd.pdf#page=15">17 Feb 2025</a></td><td className="py-2 px-3">5%</td><td className="py-2 px-3">Normocellular marrow</td></tr>
                       <tr><td className="py-2 px-3 font-medium">Apr 2026</td><td className="py-2 px-3 font-medium">2%</td><td className="py-2 px-3">Residual disease; MRD 0.0017% positive</td></tr>
                     </tbody>
                   </table>
@@ -746,15 +763,34 @@ export default function MedicalHistory() {
             <CardHeader><CardTitle className="text-xl flex items-center gap-2"><span className="w-8 h-8 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm">5</span>Dated Findings and Record Limits</CardTitle></CardHeader>
             <CardContent>
               <dl className="divide-y divide-slate-200 text-sm">
+                <div className="py-3">
+                  <dt className="font-semibold">21 December 2026 · Max Lab follow-up</dt>
+                  <dd className="text-slate-600 mt-1">The <a href={clinicalSources.december.href + "#page=4"} className="text-blue-700 underline">provisional CBC</a> flags total leukocytes of 2.0 ×10⁹/L as critical. The differential was pending. <a href={clinicalSources.december.href} className="text-blue-700 underline">CRP was 54.4 mg/L</a> (lab interval &lt;5.0). <a href={clinicalSources.december.href + "#page=6"} className="text-blue-700 underline">Creatinine was 1.29 mg/dL</a> with CKD-EPI eGFR 59.57 mL/min/1.73m².</dd>
+                </div>
                 <div className="py-3"><dt className="font-semibold">2 October 2026: blood counts</dt><dd className="text-slate-600 mt-1">ANC 0.91 ×10⁹/L, total leukocytes 3.00 ×10⁹/L and hemoglobin 12.80 g/dL were below the lab intervals. Platelets were 175 ×10⁹/L (lab interval 150-410). <a href={clinicalSources.october.href + "#page=1"} className="text-blue-700 underline">CBC, pp. 1-2</a></dd></div>
                 <div className="py-3"><dt className="font-semibold">2 October 2026: FLC, immunoglobulins and protein studies</dt><dd className="text-slate-600 mt-1">Kappa &lt; 0.56 mg/L and lambda 1.37 mg/L; K/L ratio not calculable per laboratory. IgA &lt;33.0 and IgM &lt;21.0 mg/dL; IgG 890.00 mg/dL. M-spike reported as ? 0.4 g/dL with a suspicious non-discrete band; IFE identifies IgG, Kappa. Low FLC values do not negate the separately reported protein-band finding. <a href={clinicalSources.october.href + "#page=6"} className="text-blue-700 underline">Source, pp. 6-11</a></dd></div>
-                <div className="py-3"><dt className="font-semibold">28 May - 28 November 2026: renal measurements</dt><dd className="text-slate-600 mt-1">Lab-reported eGFR: 34, 46, 52, 53, 51 and 52 mL/min/1.73m² on 28 May, 30 July, 28 August, 2 October, 31 October and 28 November respectively. Latest creatinine: 1.45 mg/dL (Interim). Inpatient chemistry reports give creatinine, not eGFR. <a href={clinicalSources.november.href + "#page=5"} className="text-blue-700 underline">Latest renal report, p. 5</a></dd></div>
+                <div className="py-3">
+                  <dt className="font-semibold">Kidney function from 28 May to 21 December 2026</dt>
+                  <dd className="text-slate-600 mt-1">
+                    The lab reported eGFR values of 34 on 28 May, 46 on 30 July, 52 on 28 August, 53 on 2 October and 51 on 31 October (mL/min/1.73m²).
+                    The <a href={clinicalSources.november.href + "#page=5"} className="text-blue-700 underline">28 November interim panel</a> recorded eGFR 52 and creatinine 1.45 mg/dL.
+                    The <a href={clinicalSources.december.href + "#page=6"} className="text-blue-700 underline">21 December report</a> recorded CKD-EPI eGFR 59.57 and creatinine 1.29 mg/dL.
+                    Inpatient chemistry reports give creatinine without an eGFR.
+                  </dd>
+                </div>
                 <div className="py-3"><dt className="font-semibold">2 October 2026: other laboratory findings</dt><dd className="text-slate-600 mt-1">Beta-2 microglobulin 8450 ng/mL (609-2366); LDH 294.00 U/L (120-246); calcium 9.35 mg/dL (8.80-10.20). No new disease stage is assigned from beta-2 microglobulin alone. <a href={clinicalSources.october.href + "#page=9"} className="text-blue-700 underline">Beta-2, p. 9</a>; <a href={clinicalSources.october.href + "#page=3"} className="text-blue-700 underline">chemistry, p. 3</a>.</dd></div>
                 <div className="py-3"><dt className="font-semibold">31 October 2026: Final panel, reported 3 November</dt><dd className="text-slate-600 mt-1">Hemoglobin 12.20 g/dL, ANC 1.45 ×10⁹/L, total leukocytes 2.90 ×10⁹/L and platelets 119 ×10⁹/L. Kappa 1.02 mg/L, lambda 1.50 mg/L and reported K/L ratio 0.680; M-spike ? 0.2 g/dL, IFE IgG, Kappa. IgG 983.00 mg/dL, IgA &lt;33.0 and IgM &lt;21.0 mg/dL. Beta-2 microglobulin 7281 ng/mL; LDH 359.00 U/L; CRP 42.40 mg/L. <a href={clinicalSources.october31.href} className="text-blue-700 underline">Final report, pp. 1-12</a></dd></div>
                 <div className="py-3"><dt className="font-semibold">November 2026: family-reported lung infection</dt><dd className="text-slate-600 mt-1">Family reports detection in November and a 7-day course of IV Tazact + levofloxacin. Exact treatment dates, doses, clinical resolution and current antibiotic use are not established by this family report; no treatment effect is inferred from laboratory trends. <a href={clinicalSources.lungInfection.href} className="text-blue-700 underline">Related investigations and follow-up reports</a></dd></div>
                 <div className="py-3"><dt className="font-semibold">28 November 2026: Interim panel, issued 29 November</dt><dd className="text-slate-600 mt-1">Hemoglobin 12.30 g/dL, ANC 1.70 ×10⁹/L, total leukocytes 3.50 ×10⁹/L and platelets 164 ×10⁹/L. IgG 583.00 mg/dL, IgA &lt;33.0 and IgM &lt;21.0 mg/dL. Beta-2 microglobulin 5947 ng/mL; LDH 338.00 U/L; calcium 8.64 mg/dL; albumin 4.31 g/dL. FLC, protein electrophoresis and immunotyping remain pending; no final report date is established. <a href={clinicalSources.november.href} className="text-blue-700 underline">Interim report, pp. 1-8</a></dd></div>
-                <div className="py-3"><dt className="font-semibold">1 and 14 July 2026: inpatient platelet findings</dt><dd className="text-slate-600 mt-1">Platelets were printed as 26 ×10⁹/L on 1 July and 75 ×10⁹/L on 14 July; later outpatient values were 175 ×10⁹/L on 28 August and 2 October, 119 on 31 October and 164 on 28 November (Interim). No cause or treatment effect is inferred. <a href={clinicalSources.pgi.href + "#page=34"} className="text-blue-700 underline">1 July, p. 34</a>; <a href={clinicalSources.pgi.href + "#page=24"} className="text-blue-700 underline">14 July, p. 24</a>.</dd></div>
-                <div className="py-3"><dt className="font-semibold">Electrolytes and medication status are dated, not current</dt><dd className="text-slate-600 mt-1">Potassium was 6.60 meq/L on 31 March 2025, 5.70 meq/L on 27 August 2025, and 4.43 mmol/L on 14 July 2026. The October and November myeloma panels do not provide an updated potassium result. Current medications and later planned teclistamab administrations are not confirmed by these laboratory records.</dd></div>
+                <div className="py-3">
+                  <dt className="font-semibold">Platelet counts from July to December 2026</dt>
+                  <dd className="text-slate-600 mt-1">
+                    Platelets were 26 ×10⁹/L on <a href={clinicalSources.pgi.href + "#page=34"} className="text-blue-700 underline">1 July</a> and 75 ×10⁹/L on <a href={clinicalSources.pgi.href + "#page=24"} className="text-blue-700 underline">14 July</a>.
+                    Later outpatient values were 175 ×10⁹/L on 28 August and 2 October, 119 on 31 October, 164 on 28 November (Interim) and <a href={clinicalSources.december.href + "#page=4"} className="text-blue-700 underline">172 on 21 December (provisional CBC)</a>.
+                    No cause or treatment effect is inferred.
+                  </dd>
+                </div>
+                <div className="py-3"><dt className="font-semibold">Electrolytes and medication status are dated, not current</dt><dd className="text-slate-600 mt-1">Potassium was 6.60 meq/L on 31 March 2025, 5.70 meq/L on 27 August 2025, and 4.43 mmol/L on 14 July 2026. On 21 December 2026, <a className="text-blue-700 underline" href={clinicalSources.december.href + "#page=7"}>potassium was 4.71 mmol/L</a>. Current medications and later planned teclistamab administrations are not confirmed by these laboratory records.</dd></div>
               </dl>
             </CardContent>
           </Card>
@@ -764,7 +800,7 @@ export default function MedicalHistory() {
           <Card>
             <CardHeader><CardTitle className="text-xl flex items-center gap-2"><span className="w-8 h-8 shrink-0 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm">6</span>Biomarker Charts</CardTitle></CardHeader>
             <CardContent className="space-y-8">
-              <p className="text-sm text-slate-600">Dated source results through the {shortDate(latestPanel.specimenDate)} specimen ({latestPanel.status} report issued {shortDate(latestPanel.reportedDate)}). Month-only points are retained historical summaries, not verified specimen dates. Points are equally spaced, not a continuous time scale. Reference intervals vary by laboratory.</p>
+              <p className="text-sm text-slate-600">Dated results through <a href={clinicalSources.december.href} className="text-blue-700 underline">{shortDate(decemberReport.specimenDate)}</a>. The latest myeloma specimen is from {shortDate(latestPanel.specimenDate)} ({latestPanel.status} report issued {shortDate(latestPanel.reportedDate)}). Month-only points are retained historical summaries, not verified specimen dates. Points are equally spaced, not a continuous time scale. Reference intervals vary by laboratory.</p>
               <LabChart title="Kappa Free Light Chain (FLC)" unit="mg/L" data={chartSeries("kappa", kappaFLCData)} series={[{ key: "value", label: "Kappa FLC", color: "#ef4444" }]} reference={19.4} />
               <p className="text-sm text-slate-600">2 October: kappa &lt; 0.56 mg/L is a reporting limit and is not plotted as zero or 0.56. <a href={clinicalSources.october.href + "#page=11"} className="text-blue-700 underline">FLC source, p. 11</a></p>
               <p className="text-sm text-slate-600">31 October: kappa 1.02 mg/L. 28 November: FLC is pending in the Interim report; the chart leaves a gap, not zero or a carried-forward result. <a href={clinicalSources.october31.href + "#page=12"} className="text-blue-700 underline">31 October, p. 12</a>; <a href={clinicalSources.november.href + "#page=8"} className="text-blue-700 underline">November pending tests, p. 8</a>.</p>
@@ -772,14 +808,14 @@ export default function MedicalHistory() {
               <LabChart title="Immunoglobulin Levels" unit="mg/dL" data={immunoglobulinChartData} series={[{ key: "IgG", label: "IgG", color: "#8b5cf6" }, { key: "IgA", label: "IgA", color: "#06b6d4" }, { key: "IgM", label: "IgM", color: "#f97316" }]} />
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[480px] text-sm">
-                  <caption className="text-left text-sm text-slate-600 mb-2">Recent immunoglobulin results (mg/dL). Below-limit results are omitted from numeric lines.</caption>
+                  <caption className="text-left text-sm text-slate-600 mb-2">Immunoglobulin results from dated panels (mg/dL). Below-limit results are omitted from numeric lines.</caption>
                   <thead><tr className="bg-slate-100"><th className="text-left p-2">Specimen</th>{["IgG", "IgA", "IgM"].map(key => <th key={key} className="text-left p-2">{key}</th>)}</tr></thead>
                   <tbody>{panelDates.map(panel => <tr className="border-b" key={panel.sourceId}><th className="text-left p-2 font-medium">{shortDate(panel.specimenDate)}{panel.status === "Interim" && " (Interim)"}</th>{(["IgG", "IgA", "IgM"] as const).map(key => { const result = panelResults.find(row => row.sourceId === panel.sourceId && row.analyte === key)!; return <td className="p-2" key={key}><a className="text-blue-700 underline" href={resultHref(result)}>{result.raw}</a></td> })}</tr>)}</tbody>
                 </table>
               </div>
               <LabChart title="Hemoglobin Trend" unit="g/dL" data={chartSeries("hemoglobin", hemoglobinData)} series={[{ key: "value", label: "Hemoglobin", color: "#ec4899" }]} reference={13} />
               <LabChart title="Absolute Neutrophil Count (ANC)" unit="×10⁹/L" data={chartSeries("anc", ancData)} series={[{ key: "value", label: "ANC", color: "#ea580c" }]} reference={2} />
-              <p className="text-xs text-slate-500">PGI dates are requisition dates. ANC is not reported on 27 June or 11 July and is left blank, not calculated from other counts.</p>
+              <p className="text-xs text-slate-500">PGI dates are requisition dates. ANC is blank on 27 June and 11 July 2026. The <a href={clinicalSources.december.href + "#page=4"} className="text-blue-700 underline">21 December provisional CBC</a> has a pending differential and no ANC.</p>
               <LabChart title="Platelet Count Trend" unit="×10⁹/L" data={chartSeries("platelets", plateletData)} series={[{ key: "value", label: "Platelets", color: "#a855f7" }]} reference={150} />
               <p className="text-xs text-slate-500">Counts reported as thou/mm³ are numerically equivalent to ×10⁹/L. Older platelet results in lacs/mm³ are multiplied by 100 for chart units; original units remain in the source records.</p>
             </CardContent>
@@ -788,11 +824,44 @@ export default function MedicalHistory() {
 
         {/* Footer */}
         <footer className="text-center text-sm text-slate-500 py-8 border-t border-slate-200">
-          <p>Medical History Record - records through {shortDate(latestPanel.reportedDate)} ({latestPanel.status}); latest final panel reported {shortDate(latestFinalPanel.reportedDate)}</p>
+          <p>Records through {shortDate(decemberReport.reportedDate)}. The lab issued the {latestPanel.status} myeloma report on {shortDate(latestPanel.reportedDate)}. Latest final panel reported {shortDate(latestFinalPanel.reportedDate)}.</p>
           <p className="mt-1">For medical reference. Dated records are not a current medication list or treatment recommendation.</p>
         </footer>
       </main>
     </div>
+  )
+}
+
+function displayUnit(unit: string) {
+  if (unit === "10~9/L") return "×10⁹/L"
+  if (unit === "mL/min/1.73m2") return "mL/min/1.73m²"
+  return unit
+}
+
+function ResultsTable({ results }: { results: ClinicalResult[] }) {
+  return (
+    <table className="w-full table-fixed text-sm sm:table-auto">
+      <thead><tr className="bg-slate-100">
+        <th scope="col" className="w-1/3 text-left py-2 px-1 font-medium sm:w-auto sm:px-3">Marker</th>
+        <th scope="col" className="text-left py-2 px-1 font-medium sm:px-3">Reported result</th>
+        <th scope="col" className="hidden text-left py-2 px-3 font-medium sm:table-cell">Reference interval</th>
+        <th scope="col" className="w-14 text-left py-2 px-1 font-medium sm:w-auto sm:px-3">Source</th>
+      </tr></thead>
+      <tbody>{results.map(result => (
+        <tr key={result.analyte} className="border-b">
+          <th scope="row" className="text-left align-top break-words py-2 px-1 font-medium sm:px-3">{clinicalLabels[result.analyte]}</th>
+          <td className="py-2 px-1 max-w-xs sm:px-3">
+            {result.raw} {displayUnit(result.unit)}
+            {result.reference && <span className="block text-xs text-slate-500 sm:hidden">Ref. {result.reference}</span>}
+            {result.note && <p className="text-xs text-slate-600 mt-1">{result.note}</p>}
+          </td>
+          <td className="hidden py-2 px-3 sm:table-cell">{result.reference ?? "Not stated"}</td>
+          <td className="sm:px-3">
+            <a className="block py-2 px-1 text-blue-700 underline whitespace-nowrap sm:px-0" href={resultHref(result)} aria-label={clinicalLabels[result.analyte] + " source page " + result.publishedPage}>p. {result.publishedPage}</a>
+          </td>
+        </tr>
+      ))}</tbody>
+    </table>
   )
 }
 
@@ -834,12 +903,12 @@ function TimelineEvent({
 
 type ChartRow = { date: string; value?: number | null; IgG?: number | null; IgA?: number | null; IgM?: number | null; result?: ClinicalResult; legacy?: boolean; results?: ClinicalResult[] }
 const immunoglobulinChartData: ChartRow[] = [
-  ...immunoglobulinData.map(row => ({ ...row, legacy: true, IgM: historicalIgChartValue(row.date, "IgM", row.IgM), IgA: historicalIgChartValue(row.date, "IgA", row.IgA) })),
+  ...immunoglobulinData.map(row => ({ ...row, sortKey: legacySortKey(row.date), legacy: true, IgM: historicalIgChartValue(row.date, "IgM", row.IgM), IgA: historicalIgChartValue(row.date, "IgA", row.IgA) })),
   ...panelDates.map(panel => {
     const rows = panelResults.filter(result => result.sourceId === panel.sourceId && ["IgG", "IgA", "IgM"].includes(result.analyte))
-    return { date: shortDate(panel.specimenDate), results: rows, ...Object.fromEntries(rows.map(result => [result.analyte, chartValue(result)])) }
+    return { date: shortDate(panel.specimenDate), sortKey: panel.specimenDate, results: rows, ...Object.fromEntries(rows.map(result => [result.analyte, chartValue(result)])) }
   }),
-]
+].sort((a, b) => a.sortKey.localeCompare(b.sortKey))
 
 function ClinicalTooltip({ active, payload, label }: TooltipProps<number, string>) {
   const row = payload?.[0]?.payload as ChartRow | undefined
@@ -849,7 +918,8 @@ function ClinicalTooltip({ active, payload, label }: TooltipProps<number, string
   return <div className="max-w-[260px] rounded border border-slate-200 bg-white p-3 text-xs shadow-md">
     <p className="font-semibold">{label}</p>
     {panel && <p className="text-slate-500">{panel.status} report</p>}
-    {rows ? rows.map(result => <p key={result.analyte} className="mt-1">{clinicalLabels[result.analyte]}: {result.raw} {result.unit}<br /><span className="text-slate-500">{result.dateBasis === "requisition" ? "Requisition" : "Specimen"}: {result.date}; source p. {result.publishedPage}{result.reportedDate ? "; reported " + result.reportedDate : ""}{panel && " " + (panel.reportedTimesByPage?.[result.sourcePage] ?? panel.reportedTime ?? "")}</span></p>) : <><p className="text-slate-500">Historical month-level summary</p>{payload?.map(item => {
+    {row.result?.sourceId === "december" && row.result.publishedPage === 4 && <p className="text-slate-600">Provisional CBC · differential pending</p>}
+    {rows ? rows.map(result => <p key={result.analyte} className="mt-1">{clinicalLabels[result.analyte]}: {result.raw} {displayUnit(result.unit)}<br /><span className="text-slate-500">{result.dateBasis === "requisition" ? "Requisition" : "Specimen"}: {result.date}; source p. {result.publishedPage}{result.reportedDate ? "; reported " + result.reportedDate : ""}{result.reportedTime && " " + result.reportedTime}</span></p>) : <><p className="text-slate-500">Historical month-level summary</p>{payload?.map(item => {
       const limit = historicalIgLimits.find(result => result.legacyLabel === row.date && result.analyte === item.dataKey)
       return <p key={String(item.dataKey)} className="mt-1">{item.name}: {limit ? limit.raw + " mg/dL" : item.value ?? "Not reported"}{limit && <><br /><span className="text-slate-500">Specimen: {limit.specimenDate}; source p. {limit.page}; reported {limit.reportedDate}</span></>}</p>
     })}</>}

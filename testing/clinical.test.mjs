@@ -13,13 +13,13 @@ const { panelDates, panelResults, inpatientResults, clinicalResults, latestResul
 const pageSource = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8")
 const pageAst = ts.createSourceFile("page.tsx", pageSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
 // Exercise the actual tooltip and chart data without loading the Next page or a browser.
-const uiNames = ["immunoglobulinData", "immunoglobulinChartData", "ClinicalTooltip"]
+const uiNames = ["displayUnit", "kappaFLCData", "eGFRData", "hemoglobinData", "ancData", "plateletData", "immunoglobulinData", "immunoglobulinChartData", "ClinicalTooltip"]
 const uiSource = pageAst.statements.filter(statement =>
   ts.isFunctionDeclaration(statement) ? uiNames.includes(statement.name?.text) :
     ts.isVariableStatement(statement) && statement.declarationList.declarations.some(declaration => uiNames.includes(declaration.name.getText(pageAst)))
 ).map(statement => statement.getText(pageAst)).join("\n")
 const uiCompiled = ts.transpileModule(uiSource, { compilerOptions: { jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022 } }).outputText
-const { immunoglobulinChartData, ClinicalTooltip } = new Function("React", ...Object.keys(clinical), `${uiCompiled}; return { immunoglobulinChartData, ClinicalTooltip };`)(React, ...Object.values(clinical))
+const { immunoglobulinChartData, ClinicalTooltip, ...seriesData } = new Function("React", ...Object.keys(clinical), `${uiCompiled}; return { ${uiNames.join(", ")} };`)(React, ...Object.values(clinical))
 function tooltip(row, keys) {
   return renderToStaticMarkup(React.createElement(ClinicalTooltip, { active: true, label: row.date, payload: keys.map(key => ({ dataKey: key, name: key, value: row[key], payload: row })) }))
 }
@@ -248,13 +248,13 @@ test("clinical records have unique identities, valid chronology and resolvable P
   assert.equal(shortDate("2026-10-02"), "2 Oct 2026")
 })
 
-test("new chart points append after 2 October without changing earlier measurements or substituting report dates", () => {
-  assert.deepEqual(panelDates.map(panel => panel.sourceId), ["may", "july", "august", "october", "october31", "november"])
+test("October and November panel points retain specimen dates alongside newer December labs", () => {
+  assert.deepEqual(panelDates.map(panel => panel.sourceId), ["july2024", "mayPanel2025", "may", "july", "august", "october", "october31", "november"])
   for (const [analyte, expected] of Object.entries({
     kappa: [null, 1.02, null], egfr: [53, 51, 52], IgG: [890, 983, 583],
     hemoglobin: [12.8, 12.2, 12.3], anc: [0.91, 1.45, 1.70], platelets: [175, 119, 164],
   })) {
-    const rows = chartSeries(analyte, []).slice(-3)
+    const rows = chartSeries(analyte, []).filter(point => point.sortKey <= "2026-11-28").slice(-3)
     assert.deepEqual(rows.map(row => row.sortKey), ["2026-10-02", "2026-10-31", "2026-11-28"], analyte)
     assert.deepEqual(rows.map(row => row.date), ["2 Oct 2026", "31 Oct 2026", "28 Nov 2026"], analyte)
     assert.deepEqual(rows.map(row => row.value), expected, analyte)
@@ -293,7 +293,7 @@ test("historical Ig limits are explicitly keyed by date and analyte, with primar
   }
   assert.equal(clinical.historicalIgChartValue("May 2025", "IgM", 21), 21, "A numerical coincidence must not censor an unrelated measurement")
   assert.equal(clinical.historicalIgChartValue("Dec 2024", "IgG", 33), 33)
-  assert.equal(immunoglobulinChartData.find(row => row.date === "May 2025").IgM, 28.4)
+  assert.equal(immunoglobulinChartData.find(row => row.date === "21 May 2025").IgM, 28.4)
 })
 
 test("historical tooltips preserve exact Ig qualifiers and specimen/report dates", () => {
@@ -335,7 +335,7 @@ test("teclistamab doses match the signed original p3 and exclude later planned e
 })
 
 test("age is attributed and new narrative does not turn dated evidence into a current assessment", () => {
-  assert.match(homeMarkup(), /Age \(28 Nov 2026 specimen\)[\s\S]*?href="\/reports\/2026-november-28-myeloma-interim-report\.pdf#page=1">69 years/)
+  assert.match(homeMarkup(), /Age \(21 Dec 2026 specimen\)[\s\S]*?href="\/reports\/2026-december-21-max-labs\.pdf#page=1">69 years/)
   for (const text of ["not a current-day assessment", "do not establish marrow MRD status or a treatment-response category", "No new disease stage is assigned", "Current medications and later planned teclistamab administrations are not confirmed"]) assert.ok(pageSource.includes(text), text)
   assert.doesNotMatch(pageSource, /Active Concerns as of May 2026|Not repeated since/)
 })
@@ -345,8 +345,9 @@ test("rendered latest-panel narrative distinguishes interim availability from th
   const markers = html.match(/<section id="markers">([\s\S]*?)<\/section>/)?.[1]
   assert.ok(markers)
   for (const pattern of [/28 Nov(?:ember)? 2026/, /29 Nov(?:ember)? 2026/, /Interim/, /Pending/, /#page=8/]) assert.match(markers, pattern)
-  assert.match(html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "", /records through 29 Nov(?:ember)? 2026/)
+  assert.match(html.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? "", /records through 21 Dec(?:ember)? 2026/)
   const footer = html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0] ?? ""
+  assert.match(footer, /21 Dec(?:ember)? 2026/)
   assert.match(footer, /29 Nov(?:ember)? 2026/)
   assert.match(footer, /(?:latest|last) final panel (?:reported )?3 Nov(?:ember)? 2026/i)
   assert.doesNotMatch(html, /Final report: 29 Nov(?:ember)? 2026|latest final panel 5 Oct(?:ober)? 2026/)
@@ -365,4 +366,45 @@ test("rendered charts and concerns keep the latest specimen date and source link
   assert.match(concerns, /31 Oct(?:ober)? 2026/)
   assert.ok(concerns.includes("/reports/2026-october-31-myeloma-final-report.pdf"))
   assert.doesNotMatch(html, /Dated source results through the 2 October 2026 specimen|Latest creatinine: 1\.43 mg\/dL/)
+})
+
+test("historical draws occur once and markers stop at the last relevant report", () => {
+  for (const [metric, history, lastValue] of [
+    ["egfr", seriesData.eGFRData, 59.57], ["hemoglobin", seriesData.hemoglobinData, 11.5],
+    ["platelets", seriesData.plateletData, 172], ["anc", seriesData.ancData, null],
+    ["kappa", seriesData.kappaFLCData, null],
+  ]) {
+    const series = chartSeries(metric, history)
+    assert.equal(new Set(series.map(row => row.date)).size, series.length)
+    assert.deepEqual(series.map(row => row.sortKey), series.map(row => row.sortKey).sort())
+    assert.ok(!series.some(row => ["Sep 2024", "May 2025", "Jul 2025"].includes(row.date)))
+    assert.equal(series.at(-1).date, metric === "kappa" ? "28 Nov 2026" : "21 Dec 2026")
+    assert.equal(series.at(-1).value, lastValue)
+  }
+  const hb = chartSeries("hemoglobin", seriesData.hemoglobinData)
+  assert.equal(hb.find(row => row.date === "Feb 2025").value, 11.9)
+  assert.equal(hb.find(row => row.date === "21 May 2025").value, 10.6)
+  assert.deepEqual(immunoglobulinChartData.slice(0, 6).map(row => row.date), [
+    "19 Jul 2024", "Dec 2024", "Feb 2025", "21 May 2025", "Aug 2025", "Apr 2026",
+  ])
+  assert.equal(immunoglobulinChartData[0].IgM, null)
+  assert.match(tooltip(chartSeries("anc", []).at(-1), ["value"]), /Provisional CBC.*differential pending.*Not reported/s)
+})
+
+test("December general labs are separate from pending myeloma assays and link to the correct pages", () => {
+  const html = homeMarkup()
+  const markers = html.match(/<section id="markers">([\s\S]*?)<h3[^>]*>Latest myeloma panel/)?.[1]
+  assert.ok(markers)
+  assert.equal((markers.match(/aria-label="[^"]+ source page /g) ?? []).length, 14)
+  assert.match(markers, /Provisional CBC.*critical.*differential was pending.*no ANC was reported/s)
+  assert.doesNotMatch(markers, /Kappa FLC|Interim|1\.70 thou/)
+  for (const n of [1, 2, 4, 6, 7, 8]) assert.ok(markers.includes(`/reports/2026-december-21-max-labs.pdf#page=${n}`))
+  const timeline = html.match(/<section id="timeline">([\s\S]*?)<\/section>/)[1]
+  const imported = JSON.parse(readFileSync(new URL("./report-sources.json", import.meta.url), "utf8"))
+    .filter(asset => asset.source.startsWith("iPhone Downloads/"))
+  for (const { file } of imported) assert.ok(timeline.includes(file), file)
+  assert.ok(timeline.indexOf("2024-july-19-myeloma-interim") < timeline.indexOf("2025-may-21-myeloma-final"))
+  assert.ok(timeline.indexOf("2025-may-21-myeloma-final") < timeline.indexOf("2026-may-myeloma-final"))
+  assert.ok(timeline.indexOf("2026-november-28-myeloma-interim") < timeline.indexOf("2026-december-21-max-labs"))
+  assert.doesNotMatch(html, /Latest creatinine: 1\.45|ANC persistently neutropenic/)
 })

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
-import { readFileSync, statSync } from "node:fs"
+import { readFileSync, statSync, readdirSync } from "node:fs"
 import { createHash } from "node:crypto"
+import { execFileSync } from "node:child_process"
 import test from "node:test"
 import ts from "typescript"
 
@@ -39,8 +40,8 @@ for (const expected of additions) {
 }
 
 test("new 2026 reports retain their date order above the older reports", () => {
-  assert.deepEqual(reports.slice(0, 10).map((report) => report.id), [
-    "2026-november-28-myeloma-interim", "2026-november-lung-infection", "2026-october-31-myeloma-final",
+  assert.deepEqual(reports.slice(0, 11).map((report) => report.id), [
+    "2026-december-21-max-labs", "2026-november-28-myeloma-interim", "2026-november-lung-infection", "2026-october-31-myeloma-final",
     "2026-october-myeloma-final", "2026-august-myeloma-final", "2026-july-myeloma-final",
     "2026-july-pgi-discharge", "2026-june-pgi-reports", "2026-june-pre-teclista", "2026-may-myeloma-final",
   ])
@@ -48,8 +49,8 @@ test("new 2026 reports retain their date order above the older reports", () => {
 
 test("all reviewed assets are catalogued and match the verified source manifest", () => {
   const assets = JSON.parse(readFileSync(new URL("./report-sources.json", import.meta.url), "utf8"))
-  assert.equal(assets.length, 19)
-  assert.equal(allReports.length, 54)
+  assert.equal(assets.length, 31)
+  assert.equal(allReports.length, 63)
   for (const asset of assets) {
     assert.ok(allReports.some((report) => report.file === asset.file), `Unlisted ${asset.file}`)
     const contents = readFileSync(new URL(`../public${asset.file}`, import.meta.url))
@@ -91,6 +92,56 @@ test("new report PDFs remain byte-identical with correct page counts", () => {
   }
 })
 
-test("the archive footer is updated to November 2026", () => {
-  assert.ok(source.includes("Last Updated: November 2026"))
+test("the archive footer is updated to December 2026", () => {
+  assert.ok(source.includes("Last Updated: December 2026"))
+})
+
+test("only the 78 reviewed clinical pages were added, with no overlapping selections", () => {
+  const assets = JSON.parse(readFileSync(new URL("./report-sources.json", import.meta.url), "utf8"))
+    .filter(asset => asset.source.startsWith("iPhone Downloads/"))
+  assert.equal(assets.length, 12)
+  assert.equal(new Set(assets.map(asset => asset.sourceSha256)).size, 11)
+  assert.equal(assets.reduce((count, asset) => count + asset.pages, 0), 78)
+  const extractions = {
+    "/reports/2024-september-03-cbc.pdf": [1, 2],
+    "/reports/2024-september-07-synergy-orders.pdf": [5],
+    "/reports/2026-july-pgi-treatment-plans.pdf": [18, 1],
+  }
+  const used = new Set()
+  for (const asset of assets) {
+    assert.doesNotMatch(asset.source, /Care paperwork and bills/)
+    assert.equal(asset.file, allReports.find(report => report.id === asset.file.slice(9, -4))?.file)
+    const file = new URL(`../public${asset.file}`, import.meta.url)
+    const info = execFileSync("pdfinfo", [file.pathname], { encoding: "utf8" })
+    assert.equal(Number(info.match(/^Pages:\s+(\d+)/m)[1]), asset.pages)
+    if (extractions[asset.file]) {
+      assert.deepEqual(asset.transformation.sourcePages, extractions[asset.file])
+      assert.equal(asset.pages, extractions[asset.file].length)
+    } else {
+      assert.equal(asset.transformation, "byte-identical copy")
+      assert.equal(asset.sourceSha256, asset.sha256)
+    }
+    for (const page of extractions[asset.file] ?? Array.from({ length: asset.pages }, (_, i) => i + 1)) {
+      const key = asset.sourceSha256 + "/" + page
+      assert.ok(!used.has(key), asset.file)
+      used.add(key)
+    }
+  }
+})
+
+test("the archive lists each PDF once while preserving three old links for equivalent reports", () => {
+  const dir = new URL("../public/reports/", import.meta.url)
+  const files = allReports.map(report => report.file.split("/").at(-1))
+  const hashes = files.map(name => createHash("sha256").update(readFileSync(new URL(name, dir))).digest("hex"))
+  assert.equal(new Set(hashes).size, files.length)
+  const unlisted = readdirSync(dir).filter(name => name.endsWith(".pdf") && !files.includes(name))
+  assert.deepEqual(unlisted.sort(), ["2025-august-myeloma-panel.pdf", "2025-feb-10-lab-report.pdf", "april-2026-blood-reports.pdf"])
+  for (const [oldFile, canonical] of [
+    ["2025-august-myeloma-panel.pdf", "2025-aug-myeloma-screening-panel.pdf"],
+    ["april-2026-blood-reports.pdf", "2026-apr-latest-myeloma-followup.pdf"],
+  ]) assert.ok(readFileSync(new URL(oldFile, dir)).equals(readFileSync(new URL(canonical, dir))))
+  const text = name => execFileSync("pdftotext", ["-layout", new URL(name, dir).pathname, "-"], { encoding: "utf8" }).replace(/\s/g, "")
+  const standalone = text("2025-feb-10-lab-report.pdf")
+  assert.ok(standalone.length > 10000)
+  assert.ok(text("2025-feb-myeloma-panel-mrd.pdf").startsWith(standalone))
 })

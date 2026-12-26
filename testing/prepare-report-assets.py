@@ -1,9 +1,11 @@
 """Reproduce reviewed archive additions from their original Downloads PDFs."""
 
+import argparse
 import hashlib
 import json
 import logging
 import subprocess
+from io import BytesIO
 from pathlib import Path
 
 from pypdf import PdfReader, PdfWriter, Transformation
@@ -74,7 +76,7 @@ def paginate_july():
     return record(source, target, {"operation": "13 lossless page crops at blank gutters"})
 
 
-if __name__ == "__main__":
+def prepare_legacy_assets():
     records = []
     for source, target in COPIES.items():
         (OUT / target).write_bytes((DOWNLOADS / source).read_bytes())
@@ -82,5 +84,43 @@ if __name__ == "__main__":
     records.append(paginate_july())
     records.append(select_pages("PGI Reports_merged.pdf", "2026-june-pgi-reports.pdf", range(30, 67)))
     records.append(select_pages("discharge-summary_organized.pdf", "2026-july-pgi-discharge-original.pdf", range(3)))
-    (ROOT / "testing/report-sources.json").write_text(json.dumps(records, indent=2) + "\n")
-    print(f"Prepared and recorded {len(records)} reviewed report assets")
+    return records
+
+
+def prepare_folder_asset(asset):
+    # Only use already reviewed input hashes and page selections. Never import the directory wholesale.
+    source = DOWNLOADS / asset["source"]
+    if digest(source) != asset["sourceSha256"]:
+        raise ValueError(f"Source changed, review required: {source.name}")
+    selection = asset["transformation"]
+    if selection == "byte-identical copy":
+        data = source.read_bytes()
+    else:
+        reader, writer = PdfReader(source), PdfWriter()
+        for page in selection["sourcePages"]:
+            writer.add_page(reader.pages[page - 1])
+        buffer = BytesIO()
+        writer.write(buffer)
+        data = buffer.getvalue()
+    if hashlib.sha256(data).hexdigest() != asset["sha256"]:
+        raise ValueError(f"Output differs from reviewed file: {asset['file']}")
+    target = OUT / Path(asset["file"]).name
+    if not target.exists():
+        target.write_bytes(data)
+    elif digest(target) != asset["sha256"]:
+        raise ValueError(f"Refusing to overwrite a different PDF: {target.name}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--iphone-only", action="store_true", help="Reproduce only the reviewed iPhone folder import")
+    args = parser.parse_args()
+    manifest = ROOT / "testing/report-sources.json"
+    reviewed = [item for item in json.loads(manifest.read_text()) if item["source"].startswith("iPhone Downloads/")]
+    for item in reviewed:
+        prepare_folder_asset(item)
+    print(f"Verified {len(reviewed)} reviewed folder assets")
+    if not args.iphone_only:
+        records = prepare_legacy_assets() + reviewed
+        manifest.write_text(json.dumps(records, indent=2) + "\n")
+        print(f"Prepared and recorded {len(records)} reviewed report assets")

@@ -39,13 +39,13 @@ const text = node => [...elements(node)].flatMap(item => React.Children.toArray(
 const treatmentRows = nodes.filter(node => node.type === "tr" && /Tazact/i.test(text(node)))
 const concerns = nodes.filter(node => node.type === "dd" && /Tazact/i.test(text(node)))
 
-test("lung infection is the single November archive entry after the latest interim, with 54 reports", () => {
-  assert.equal(allReports.length, 54)
-  assert.equal(reports[0].id, "2026-november-28-myeloma-interim")
-  assert.deepEqual(reports[1], { id: "2026-november-lung-infection", year: "2026", date: "November", title: "Lung Infection - Investigations & Follow-up", file: href })
+test("lung infection appears once immediately after the November interim panel", () => {
+  const interimIndex = reports.findIndex(report => report.id === "2026-november-28-myeloma-interim")
+  assert.ok(interimIndex >= 0)
+  assert.deepEqual(reports[interimIndex + 1], { id: "2026-november-lung-infection", year: "2026", date: "November", title: "Lung Infection - Investigations & Follow-up", file: href })
   assert.equal(allReports.filter(report => report.file === href).length, 1)
   assert.equal(clinical.clinicalSources.lungInfection.href, href)
-  assert.match(renderToStaticMarkup(home), />54 files</)
+  assert.ok(renderToStaticMarkup(home).includes(`>${allReports.length} files<`))
 })
 
 test("all 34 independently reviewed source pages are preserved byte-for-byte", () => {
@@ -88,14 +88,15 @@ test("the infection history does not replace the November interim or add chart m
   const { latestPanel, latestFinalPanel, latestResults, panelDates, clinicalResults } = clinical
   assert.deepEqual([latestPanel.sourceId, latestPanel.specimenDate, latestPanel.reportedDate, latestPanel.status], ["november", "2026-11-28", "2026-11-29", "Interim"])
   assert.equal(latestFinalPanel.sourceId, "october31")
-  assert.deepEqual(panelDates.map(panel => panel.sourceId), ["may", "july", "august", "october", "october31", "november"])
+  assert.deepEqual(panelDates.map(panel => panel.sourceId), ["july2024", "mayPanel2025", "may", "july", "august", "october", "october31", "november"])
   assert.ok(latestResults.every(result => result.sourceId === "november" && result.date === "2026-11-28"))
   for (const analyte of ["kappa", "lambda", "ratio", "mSpike", "ife"]) {
     const result = latestResults.find(result => result.analyte === analyte)
     assert.deepEqual([result.qualifier, result.value, result.publishedPage], ["pending", null, 8])
   }
   assert.equal(clinicalResults.some(result => result.sourceId === "lungInfection"), false)
-  assert.equal(events.at(-1).props.title, "Interim Myeloma Follow-up Panel")
-  assert.equal(events.at(-1).props.date, "28 Nov 2026 (interim 29 Nov 2026)")
-  assert.equal(events.at(-2), infectionEvents[0])
+  assert.equal(events.at(-2).props.title, "Interim Myeloma Follow-up Panel")
+  assert.equal(events.at(-2).props.date, "28 Nov 2026 (interim 29 Nov 2026)")
+  assert.equal(events.at(-3), infectionEvents[0])
+  assert.equal(events.at(-1).props.date, "21 Dec 2026")
 })
