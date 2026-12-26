@@ -68,6 +68,12 @@ test("the home page and report viewer share the same report count source", () =>
   assert.match(source, /aria-pressed=\{selectedReport === report\.id\}/)
 })
 
+test("native history and archive links keep the previous section separate from a fresh home visit", () => {
+  const home = readFileSync(new URL("../app/page.tsx", import.meta.url), "utf8")
+  assert.ok(home.includes('<a href="/reports"'))
+  assert.match(source, /<a\s+href="\/"[^>]*>[\s\S]*?Medical History\s*<\/a>/)
+})
+
 test("primary and secondary reports have unique IDs and paths", () => {
   for (const field of ["id", "file"]) {
     assert.equal(new Set(allReports.map((report) => report[field])).size, allReports.length, `Duplicate ${field}`)
