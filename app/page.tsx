@@ -1,6 +1,6 @@
 "use client"
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
   LineChart,
@@ -15,7 +15,9 @@ import {
   type TooltipProps,
 } from "recharts"
 import Link from "next/link"
-import { FileText } from "lucide-react"
+import { Activity, FileText, Printer } from "lucide-react"
+import { HistoryView } from "@/components/history-view"
+import "./medical-history.css"
 import { allReports } from "@/lib/reports"
 import { chartSeries, chartValue, clinicalLabels, clinicalSources, decemberReport, decemberResults, historicalIgChartValue, historicalIgLimits, latestFinalPanel, latestPanel, latestResults, legacySortKey, panelDates, panelReportedTime, panelResults, resultHref, shortDate, teclistamabRecord, type Analyte, type ClinicalResult } from "@/lib/clinical-data"
 
@@ -104,68 +106,55 @@ const plateletData = [
 
 export default function MedicalHistory() {
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="bg-slate-900 text-white py-8 px-4">
-        <div className="max-w-5xl mx-auto">
-          <h1 className="text-2xl sm:text-3xl font-bold">Vipan Kumar Garg - Medical History</h1>
-          <p className="text-slate-300 mt-1">Multiple Myeloma Patient - records through {shortDate(decemberReport.reportedDate)}</p>
+    <div className="record-sheet">
+      <header className="record-header">
+        <div className="history-width">
+          <div className="record-meta">
+            <Activity aria-hidden="true" size={19} />
+            <span>Medical history</span>
+            <span className="record-date">records through {shortDate(decemberReport.reportedDate)}</span>
+          </div>
+          <div className="record-identity">
+            <h1>Vipan Kumar Garg</h1>
+            <a href={clinicalSources.december.href + "#page=1"} aria-label="Age 69 and male sex as recorded on 21 December 2026">69 years · Male</a>
+          </div>
+          <p className="record-diagnosis">
+            <a href={clinicalSources.discharge.href + "#page=2"}>IgG kappa multiple myeloma</a>
+            <span>Diagnosed Jun 2022 · Relapsed/refractory (Jul 2026)</span>
+          </p>
+          <div className="record-actions">
+            <button type="button" onClick={() => window.print()} aria-label="Print summary">
+              <Printer size={17} aria-hidden="true" /><span>Print summary</span>
+            </button>
+            <Link href="/reports" aria-label={`PDF reports, ${allReports.length} files`}>
+              <FileText size={17} aria-hidden="true" /><span>PDF reports</span><span className="file-count">{allReports.length} files</span>
+            </Link>
+          </div>
         </div>
       </header>
 
-      {/* Navigation */}
-      <nav className="bg-white border-b border-slate-200 py-3 px-4 sticky top-0 z-40">
-        <div className="max-w-5xl mx-auto flex flex-wrap gap-2 items-center">
-          {/* Reports Tab - Highlighted First */}
-          <Link 
-            href="/reports" 
-            className="text-sm px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white transition-all shadow-md hover:shadow-lg flex items-center gap-2 font-medium"
-          >
-            <FileText className="w-4 h-4" />
-            <span>PDF Reports</span>
-            <span className="bg-white/20 text-xs px-1.5 py-0.5 rounded">{allReports.length} files</span>
-          </Link>
-          
-          <div className="w-px h-6 bg-slate-300 mx-1" />
-          
-          <a href="#profile" className="text-sm px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">Profile</a>
-          <a href="#timeline" className="text-sm px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">Timeline</a>
-          <a href="#treatment" className="text-sm px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">Treatment</a>
-          <a href="#markers" className="text-sm px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">Markers</a>
-          <a href="#concerns" className="text-sm px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors">Concerns</a>
-          <a href="#charts" className="text-sm px-3 py-1 rounded-full bg-blue-100 hover:bg-blue-200 text-blue-700 transition-colors">Charts</a>
-        </div>
-      </nav>
-
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-8 [&_section]:scroll-mt-44 sm:[&_section]:scroll-mt-24 [&_td]:align-top [&_td]:break-words">
-        {/* Section 1: Patient Profile */}
+      <HistoryView>
         <section id="profile">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-xl flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm">1</span>
-                Patient Profile
-              </CardTitle>
-            </CardHeader>
+            <CardHeader><h2 className="text-xl font-semibold">Patient profile</h2></CardHeader>
             <CardContent className="space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
                 <div>
-                  <h3 className="font-semibold text-slate-900 mb-3">Basic Information</h3>
+                  <h3 className="font-semibold text-slate-900 mb-3">Basic information</h3>
                   <table className="w-full text-sm">
                     <tbody>
                       <tr className="border-b"><td className="py-2 text-slate-500">Name</td><td className="py-2 font-medium">Vipan Kumar Garg (= Vipin Kumar Garg)</td></tr>
                       <tr className="border-b"><td className="py-2 text-slate-500">Age ({shortDate(decemberReport.specimenDate)} specimen)</td><td className="py-2 font-medium"><a className="text-blue-700 underline" href={clinicalSources.december.href + "#page=1"}>69 years</a></td></tr>
-                      <tr className="border-b"><td className="py-2 text-slate-500">Height / Weight</td><td className="py-2 font-medium">5&apos;11&quot; / 74 kg (165 lbs)</td></tr>
-                      <tr><td className="py-2 text-slate-500">Blood Type</td><td className="py-2 font-medium">B+ve</td></tr>
+                      <tr className="border-b"><td className="py-2 text-slate-500">Height / Weight</td><td className="py-2 font-medium">5&apos;11&quot; / 74 kg (historical)</td></tr>
+                      <tr><td className="py-2 text-slate-500">Blood type</td><td className="py-2 font-medium">B+ve</td></tr>
                     </tbody>
                   </table>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-slate-900 mb-3">Family History</h3>
-                  <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                    <p className="text-sm text-amber-800"><strong>Mother:</strong> Had Multiple Myeloma</p>
-                    <p className="text-sm text-amber-800"><strong>Maternal Uncle:</strong> Had Multiple Myeloma</p>
-                    <p className="text-sm text-amber-700 mt-2 italic">Family history recorded in the prior history.</p>
+                  <h3 className="font-semibold text-slate-900 mb-3">Family history</h3>
+                  <div className="space-y-2 text-sm leading-relaxed text-slate-700">
+                    <p>The <a className="text-blue-700 underline" href="/reports/2024-apr-ehr-history-car-t-bmt.pdf#page=1">personal history</a> reports multiple myeloma in his mother and maternal uncle.</p>
+                    <p>The <a className="text-blue-700 underline" href="/reports/2026-july-pgi-discharge-summary.pdf#page=3">July 2026 discharge summary</a> records no family history of malignancy. These accounts differ.</p>
                   </div>
                 </div>
               </div>
@@ -184,25 +173,32 @@ export default function MedicalHistory() {
                       <tr className="border-b"><td className="py-2 px-3">Asthma (~20 years)</td><td className="py-2 px-3">Foracort 200 inhaler + Montair LC (daily)</td></tr>
                       <tr className="border-b"><td className="py-2 px-3">Hypertension (~5 years)</td><td className="py-2 px-3">Telmisartan 40mg (daily)</td></tr>
                       <tr className="border-b"><td className="py-2 px-3">Pre-diabetes (since Jan 2022)</td><td className="py-2 px-3">Monitored; HbA1c maintained ~5.5–6.1</td></tr>
-                      <tr className="border-b"><td className="py-2 px-3">Thyroid disorder (~5 years)</td><td className="py-2 px-3">Previously medicated; now under control</td></tr>
+                      <tr className="border-b"><td className="py-2 px-3">Thyroid disorder (~5 years)</td><td className="py-2 px-3">Previously treated and reported as controlled</td></tr>
                       <tr><td className="py-2 px-3">BPH (Prostate)</td><td className="py-2 px-3">Alfuzosin 10mg (daily)</td></tr>
                     </tbody>
                   </table>
                 </div>
-                <p className="text-xs text-slate-500 mt-3">Historical medication entries are not a reconciled current medication list.</p>
+                <p className="text-xs text-slate-500 mt-3">These are historical medication entries. Current use is unverified.</p>
               </div>
             </CardContent>
           </Card>
         </section>
 
-        {/* Section 2: Timeline */}
         <section id="timeline">
           <Card>
             <CardHeader>
-              <CardTitle className="text-xl flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm">2</span>
-                Complete Chronological Timeline
-              </CardTitle>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-semibold">Medical timeline</h2>
+                <div className="year-links" role="group" aria-label="Jump to year">
+                  {[2022, 2023, 2024, 2025, 2026].map(year => (
+                    <button key={year} type="button" onClick={() => {
+                      const event = document.getElementById("year-" + year)
+                      event?.focus({ preventScroll: true })
+                      event?.scrollIntoView({ block: "start" })
+                    }}>{year}</button>
+                  ))}
+                </div>
+              </div>
             </CardHeader>
             <CardContent>
               <div className="relative space-y-0">
@@ -211,7 +207,8 @@ export default function MedicalHistory() {
                 
                 {/* April 2022 */}
                 <TimelineEvent 
-                  date="April 2022" 
+                  yearAnchor={2022}
+                  date="April 2022"
                   title="Symptom Onset — Back Pain + COVID-19"
                   color="yellow"
                 >
@@ -247,9 +244,9 @@ export default function MedicalHistory() {
                   <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
                     <li>Bone Marrow Biopsy + Serum Protein Electrophoresis: <strong>MM confirmed</strong></li>
                     <li>MRI Spine: D1 and D6 vertebral collapse (compression fractures)</li>
-                    <li>FISH: 3–4 copies of 1q21 (adverse feature)</li>
-                    <li>CARB: C-ve, A-ve, R-ve, <strong>B+ve</strong> (bone lesions)</li>
-                    <li><strong>Treatment started June 20, 2022: DaraVCD regimen</strong></li>
+                    <li><a className="text-blue-700 underline" href="/reports/2022-diagnosis-bone-marrow-fish.pdf#page=5">FISH</a> showed 3–4 copies of 1q21 and 1p32 in 10% of cells</li>
+                    <li>Bone lesions were present. The personal history lists no hypercalcemia, anemia or renal impairment at diagnosis.</li>
+                    <li>Treatment started 20 June 2022 per the <a href="/reports/2024-apr-ehr-history-car-t-bmt.pdf#page=1" className="text-blue-700 underline">personal history</a>.</li>
                   </ul>
                 </TimelineEvent>
 
@@ -283,13 +280,14 @@ export default function MedicalHistory() {
                     <li><strong>MRD test: NEGATIVE</strong> (no detectable disease)</li>
                     <li>PET scan: No new lesions</li>
                     <li><strong>Complete Remission (CR) achieved</strong></li>
-                    <li>Bone Marrow Transplant (ASCT) CANCELED — deemed unnecessary</li>
+                    <li><a className="text-blue-700 underline" href="/reports/2026-july-pgi-discharge-summary.pdf#page=2">Autologous stem cell transplant (ASCT) deferred</a> after response</li>
                   </ul>
                 </TimelineEvent>
 
                 {/* Jan-Aug 2023 */}
                 <TimelineEvent 
-                  date="January–August 2023" 
+                  yearAnchor={2023}
+                  date="January–August 2023"
                   title="Maintenance Therapy + Serial Monitoring"
                   color="blue"
                 >
@@ -330,7 +328,8 @@ export default function MedicalHistory() {
 
                 {/* January 2024 */}
                 <TimelineEvent 
-                  date="January 2024" 
+                  yearAnchor={2024}
+                  date="January 2024"
                   title="Repeat Testing Confirms Relapse"
                   color="red"
                 >
@@ -368,13 +367,12 @@ export default function MedicalHistory() {
                   </ul>
                 </TimelineEvent>
 
-                {/* April-September 2024 */}
                 <TimelineEvent 
-                  date="April–September 2024" 
+                  date="Spring–September 2024"
                   title="Relapse Treatment — Carfilzomib-Based Regimen"
                   color="blue"
                 >
-                  <p className="text-sm text-slate-600">6 cycles of Inj Carfilzomib + Inj Daratumumab + Inj Zoledronic + Tab Pomalidomide until 04.09.2024</p>
+                  <p className="text-sm text-slate-600">Six cycles of carfilzomib, daratumumab, pomalidomide and zoledronic acid through 4 September 2024. The <a className="text-blue-700 underline" href="/reports/2026-july-pgi-discharge-summary.pdf#page=2">PGI summary</a> dates initiation to March. The prior timeline listed April.</p>
                 </TimelineEvent>
 
                 <TimelineEvent date="June–August 2024" title="Kidney and myeloma monitoring" color="blue">
@@ -395,7 +393,7 @@ export default function MedicalHistory() {
                     <li>Anuric status with creatinine ~<strong>6.54 mg/dL</strong></li>
                     <li>Severe renal dysfunction, anemia, thrombocytopenia</li>
                     <li>Required dialysis for fluid overload</li>
-                    <li>Kidney biopsy: <strong>Thrombotic microangiopathy (TMA)</strong></li>
+                    <li><a className="text-blue-700 underline" href="/reports/2024-nov-kidney-biopsy-tma.pdf#page=1">Kidney biopsy</a> showed <strong>thrombotic microangiopathy (TMA)</strong></li>
                     <li>Diagnosis: Post-carfilzomib-induced TMA</li>
                   </ul>
                 </TimelineEvent>
@@ -410,7 +408,8 @@ export default function MedicalHistory() {
 
                 {/* Dec 2024 - Aug 2025 */}
                 <TimelineEvent 
-                  date="December 2024 – August 2025" 
+                  yearAnchor={2025}
+                  date="December 2024 – August 2025"
                   title="Post-AKI Monitoring + Maintenance Therapy"
                   color="blue"
                 >
@@ -491,7 +490,8 @@ export default function MedicalHistory() {
 
                 {/* Jan-Mar 2026 Serial Monitoring */}
                 <TimelineEvent 
-                  date="January – March 2026" 
+                  yearAnchor={2026}
+                  date="January – March 2026"
                   title="Serial KFT + CBC Monitoring (Max Lab)"
                   color="orange"
                 >
@@ -573,7 +573,7 @@ export default function MedicalHistory() {
                         <li>Immunophenotype: CD38+, CD56+, CD117+, cytoKappa+</li>
                       </ul>
                     </div>
-                    <p className="text-xs text-slate-500 mt-2">The <a className="text-blue-700 underline" href="/reports/bone-marrow-may-2026.pdf">April marrow and flow cytometry reports</a> are the most recent marrow assessment in this archive.</p>
+                    <p className="text-xs text-slate-500 mt-2">The <a className="text-blue-700 underline" href="/reports/bone-marrow-may-2026.pdf">April marrow and flow cytometry reports</a> provide the dated assay. The <a className="text-blue-700 underline" href="/reports/2026-july-pgi-discharge-summary.pdf#page=12">July discharge summary</a> also lists MRD 0.012% without a specimen date.</p>
                   </div>
                 </TimelineEvent>
 
@@ -612,91 +612,85 @@ export default function MedicalHistory() {
           </Card>
         </section>
 
-        {/* Section 3: Treatment Summary */}
         <section id="treatment">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-xl flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm">3</span>
-                Treatment Summary
-              </CardTitle>
-            </CardHeader>
+            <CardHeader><h2 className="text-xl font-semibold">Treatment history</h2></CardHeader>
             <CardContent>
+              <p className="mb-4 text-sm leading-relaxed text-slate-700"><strong>Documented drug reactions.</strong> The <a className="text-blue-700 underline" href={clinicalSources.discharge.href + "#page=2"}>PGI discharge card</a> records lenalidomide-induced DRESS and carfilzomib-induced thrombotic microangiopathy with chronic kidney disease.</p>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm">
+                <table className="therapy-table w-full text-sm">
                   <thead>
                     <tr className="bg-slate-100">
-                      <th className="text-left py-3 px-4 font-medium">Line</th>
+                      <th className="text-left py-3 px-4 font-medium">Treatment</th>
                       <th className="text-left py-3 px-4 font-medium">Period</th>
                       <th className="text-left py-3 px-4 font-medium">Regimen</th>
-                      <th className="text-left py-3 px-4 font-medium">Recorded context</th>
+                      <th className="text-left py-3 px-4 font-medium">Context</th>
                       <th className="text-left py-3 px-4 font-medium">Duration</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr className="border-b">
-                      <td className="py-3 px-4 font-medium">1st Line Induction</td>
-                      <td className="py-3 px-4">Jun–Oct 2022</td>
-                      <td className="py-3 px-4">DaraVCD (Dara+Bortezomib+Cyclophos+Dexa)</td>
-                      <td className="py-3 px-4"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">MRD negative in Dec 2022</Badge></td>
-                      <td className="py-3 px-4">5 cycles (~5 months)</td>
+                      <td data-label="Treatment" className="py-3 px-4 font-medium">1st Line Induction</td>
+                      <td data-label="Period" className="py-3 px-4">Jun–Oct 2022</td>
+                      <td data-label="Regimen" className="py-3 px-4">DaraVCd (daratumumab, bortezomib, cyclophosphamide and dexamethasone). <a href="/reports/2026-july-pgi-discharge-summary.pdf#page=2" className="underline">Cyclophosphamide replaced initial lenalidomide.</a></td>
+                      <td data-label="Context" className="py-3 px-4"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">MRD negative in Dec 2022</Badge></td>
+                      <td data-label="Duration" className="py-3 px-4">5 cycles (~5 months)</td>
                     </tr>
                     <tr className="border-b">
-                      <td className="py-3 px-4 font-medium">1st Line Maintenance</td>
-                      <td className="py-3 px-4">Jan–Aug 2023</td>
-                      <td className="py-3 px-4">Bortezomib 1.25mg SC biweekly + Quarterly Zoledronic acid</td>
-                      <td className="py-3 px-4"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">MRD negative in Aug 2023</Badge></td>
-                      <td className="py-3 px-4">~8 months</td>
+                      <td data-label="Treatment" className="py-3 px-4 font-medium">1st Line Maintenance</td>
+                      <td data-label="Period" className="py-3 px-4">Jan–Aug 2023</td>
+                      <td data-label="Regimen" className="py-3 px-4">Bortezomib 1.25mg SC biweekly + Quarterly Zoledronic acid</td>
+                      <td data-label="Context" className="py-3 px-4"><Badge className="bg-green-100 text-green-800 hover:bg-green-100">MRD negative in Aug 2023</Badge></td>
+                      <td data-label="Duration" className="py-3 px-4">~8 months</td>
                     </tr>
                     <tr className="border-b">
-                      <td className="py-3 px-4 font-medium">2nd Line Salvage</td>
-                      <td className="py-3 px-4">Apr–Sep 2024</td>
-                      <td className="py-3 px-4">Carfilzomib + Daratumumab + Zoledronic + Pomalidomide</td>
-                      <td className="py-3 px-4"><Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Response; complicated by AKI/TMA</Badge></td>
-                      <td className="py-3 px-4">6 cycles</td>
+                      <td data-label="Treatment" className="py-3 px-4 font-medium">2nd Line Salvage</td>
+                      <td data-label="Period" className="py-3 px-4">Spring–Sep 2024</td>
+                      <td data-label="Regimen" className="py-3 px-4">Carfilzomib + Daratumumab + Zoledronic + Pomalidomide</td>
+                      <td data-label="Context" className="py-3 px-4"><Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Complicated by AKI/TMA</Badge></td>
+                      <td data-label="Duration" className="py-3 px-4">6 cycles</td>
                     </tr>
                     <tr>
-                      <td className="py-3 px-4 font-medium">Post-AKI Maintenance</td>
-                      <td className="py-3 px-4">Jan 2025 - historical record</td>
-                      <td className="py-3 px-4">Daratumumab monthly + Pomalidomide; Denosumab q3mo</td>
-                      <td className="py-3 px-4"><Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Previously documented maintenance</Badge></td>
-                      <td className="py-3 px-4">Not confirmed current</td>
+                      <td data-label="Treatment" className="py-3 px-4 font-medium">Post-AKI Maintenance</td>
+                      <td data-label="Period" className="py-3 px-4">Jan 2025 - historical record</td>
+                      <td data-label="Regimen" className="py-3 px-4">Daratumumab monthly + Pomalidomide; Denosumab q3mo</td>
+                      <td data-label="Context" className="py-3 px-4"><Badge className="bg-amber-100 text-amber-800 hover:bg-amber-100">Previously documented maintenance</Badge></td>
+                      <td data-label="Duration" className="py-3 px-4">Not confirmed current</td>
                     </tr>
                     <tr className="border-t">
-                      <td className="py-3 px-4 font-medium">Teclistamab initiation</td>
-                      <td className="py-3 px-4">30 Jun - 14 Jul 2026</td>
-                      <td className="py-3 px-4">Step-up 0.06 and 0.3 mg/kg; full doses 1.5 mg/kg</td>
-                      <td className="py-3 px-4">Documented doses only; no response category assigned here</td>
-                      <td className="py-3 px-4">Four documented doses</td>
+                      <td data-label="Treatment" className="py-3 px-4 font-medium">Teclistamab initiation</td>
+                      <td data-label="Period" className="py-3 px-4">30 Jun - 14 Jul 2026</td>
+                      <td data-label="Regimen" className="py-3 px-4">Step-up doses of 0.06 and 0.3 mg/kg, then 1.5 mg/kg</td>
+                      <td data-label="Context" className="py-3 px-4">Subsequent doses planned, administration unverified</td>
+                      <td data-label="Duration" className="py-3 px-4">Four documented doses</td>
                     </tr>
                     <tr className="border-t">
-                      <td className="py-3 px-4 font-medium">Lung infection - historical course</td>
-                      <td className="py-3 px-4">November 2026</td>
-                      <td className="py-3 px-4">IV Tazact + levofloxacin</td>
-                      <td className="py-3 px-4">Family-reported treatment; not confirmed ongoing. <a className="text-blue-700 underline" href={clinicalSources.lungInfection.href}>Related lung infection reports</a></td>
-                      <td className="py-3 px-4">7 days (family report)</td>
+                      <td data-label="Treatment" className="py-3 px-4 font-medium">Lung infection - historical course</td>
+                      <td data-label="Period" className="py-3 px-4">November 2026</td>
+                      <td data-label="Regimen" className="py-3 px-4">IV Tazact + levofloxacin</td>
+                      <td data-label="Context" className="py-3 px-4">Family-reported treatment, not confirmed ongoing. <a className="text-blue-700 underline" href={clinicalSources.lungInfection.href}>Related lung infection reports</a></td>
+                      <td data-label="Duration" className="py-3 px-4">7 days (family report)</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <div className="mt-4 space-y-2 text-sm text-slate-600">
-                <p><strong>Documented administration:</strong> {teclistamabRecord.documentedDoses.map(dose => shortDate(dose.date) + ": " + dose.mgPerKg + " mg/kg (" + dose.mg + " mg)").join("; ")}.</p>
-                <p>{teclistamabRecord.laterDoses} The reviewed records do not establish the current regimen or continued use of older maintenance/supportive medications.</p>
+                <h3 className="font-semibold text-slate-900">Documented teclistamab doses</h3>
+                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  {teclistamabRecord.documentedDoses.map(dose => (
+                    <li key={dose.date} className="rounded-md bg-slate-50 px-3 py-2"><strong className="block">{shortDate(dose.date)}</strong>{dose.mgPerKg} mg/kg ({dose.mg} mg)</li>
+                  ))}
+                </ul>
+                <p>{teclistamabRecord.laterDoses} The current regimen and ongoing use of prior medications are unverified.</p>
                 <p>The <a className="text-blue-700 underline" href="/reports/2026-july-pgi-treatment-plans.pdf">handwritten treatment plans</a> list different dose amounts from the <a className="text-blue-700 underline" href={clinicalSources.discharge.href + "#page=3"}>signed discharge schedule, p. 3</a>. The administration history above follows the discharge schedule.</p>
               </div>
             </CardContent>
           </Card>
         </section>
 
-        {/* Section 4: Key Markers Summary */}
         <section id="markers">
           <Card>
-            <CardHeader>
-              <CardTitle className="text-xl flex items-center gap-2">
-                <span className="w-8 h-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm">4</span>
-                Key Diagnostic Markers Summary
-              </CardTitle>
-            </CardHeader>
+            <CardHeader><h2 className="text-xl font-semibold">Lab results and marrow studies</h2></CardHeader>
             <CardContent className="space-y-6">
               <div>
                 <h3 className="font-semibold text-slate-900">Latest labs · {shortDate(decemberReport.specimenDate)}</h3>
@@ -760,7 +754,7 @@ export default function MedicalHistory() {
 
         <section id="concerns">
           <Card>
-            <CardHeader><CardTitle className="text-xl flex items-center gap-2"><span className="w-8 h-8 shrink-0 rounded-full bg-slate-900 text-white flex items-center justify-center text-sm">5</span>Dated Findings and Record Limits</CardTitle></CardHeader>
+            <CardHeader><h2 className="text-xl font-semibold">Dated findings and record limits</h2></CardHeader>
             <CardContent>
               <dl className="divide-y divide-slate-200 text-sm">
                 <div className="py-3">
@@ -798,7 +792,7 @@ export default function MedicalHistory() {
 
         <section id="charts">
           <Card>
-            <CardHeader><CardTitle className="text-xl flex items-center gap-2"><span className="w-8 h-8 shrink-0 rounded-full bg-blue-600 text-white flex items-center justify-center text-sm">6</span>Biomarker Charts</CardTitle></CardHeader>
+            <CardHeader><h2 className="text-xl font-semibold">Biomarker charts</h2></CardHeader>
             <CardContent className="space-y-8">
               <p className="text-sm text-slate-600">Dated results through <a href={clinicalSources.december.href} className="text-blue-700 underline">{shortDate(decemberReport.specimenDate)}</a>. The latest myeloma specimen is from {shortDate(latestPanel.specimenDate)} ({latestPanel.status} report issued {shortDate(latestPanel.reportedDate)}). Month-only points are retained historical summaries, not verified specimen dates. Points are equally spaced, not a continuous time scale. Reference intervals vary by laboratory.</p>
               <LabChart title="Kappa Free Light Chain (FLC)" unit="mg/L" data={chartSeries("kappa", kappaFLCData)} series={[{ key: "value", label: "Kappa FLC", color: "#ef4444" }]} reference={19.4} />
@@ -807,7 +801,7 @@ export default function MedicalHistory() {
               <LabChart title="eGFR (Lab-reported)" unit="mL/min/1.73m²" data={chartSeries("egfr", eGFRData)} series={[{ key: "value", label: "eGFR", color: "#3b82f6" }]} reference={60} />
               <LabChart title="Immunoglobulin Levels" unit="mg/dL" data={immunoglobulinChartData} series={[{ key: "IgG", label: "IgG", color: "#8b5cf6" }, { key: "IgA", label: "IgA", color: "#06b6d4" }, { key: "IgM", label: "IgM", color: "#f97316" }]} />
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[480px] text-sm">
+                <table className="w-full text-sm max-sm:text-[13px] max-sm:[&_th]:p-1 max-sm:[&_td]:p-1">
                   <caption className="text-left text-sm text-slate-600 mb-2">Immunoglobulin results from dated panels (mg/dL). Below-limit results are omitted from numeric lines.</caption>
                   <thead><tr className="bg-slate-100"><th className="text-left p-2">Specimen</th>{["IgG", "IgA", "IgM"].map(key => <th key={key} className="text-left p-2">{key}</th>)}</tr></thead>
                   <tbody>{panelDates.map(panel => <tr className="border-b" key={panel.sourceId}><th className="text-left p-2 font-medium">{shortDate(panel.specimenDate)}{panel.status === "Interim" && " (Interim)"}</th>{(["IgG", "IgA", "IgM"] as const).map(key => { const result = panelResults.find(row => row.sourceId === panel.sourceId && row.analyte === key)!; return <td className="p-2" key={key}><a className="text-blue-700 underline" href={resultHref(result)}>{result.raw}</a></td> })}</tr>)}</tbody>
@@ -822,12 +816,11 @@ export default function MedicalHistory() {
           </Card>
         </section>
 
-        {/* Footer */}
-        <footer className="text-center text-sm text-slate-500 py-8 border-t border-slate-200">
-          <p>Records through {shortDate(decemberReport.reportedDate)}. The lab issued the {latestPanel.status} myeloma report on {shortDate(latestPanel.reportedDate)}. Latest final panel reported {shortDate(latestFinalPanel.reportedDate)}.</p>
-          <p className="mt-1">For medical reference. Dated records are not a current medication list or treatment recommendation.</p>
-        </footer>
-      </main>
+      </HistoryView>
+      <footer className="record-footer history-width">
+        <p>Records through {shortDate(decemberReport.reportedDate)}. {latestPanel.status} myeloma report issued {shortDate(latestPanel.reportedDate)}. Latest final panel reported {shortDate(latestFinalPanel.reportedDate)}.</p>
+        <p>Current medications and the full allergy list remain unverified.</p>
+      </footer>
     </div>
   )
 }
@@ -866,12 +859,14 @@ function ResultsTable({ results }: { results: ClinicalResult[] }) {
 }
 
 // Timeline Event Component
-function TimelineEvent({ 
-  date, 
+function TimelineEvent({
+  yearAnchor,
+  date,
   title, 
   color, 
   children 
 }: { 
+  yearAnchor?: number
   date: string
   title: string
   color: "red" | "green" | "blue" | "yellow" | "orange" | "purple"
@@ -887,12 +882,12 @@ function TimelineEvent({
   }
 
   return (
-    <div className="relative pl-10 pb-8">
+    <div className="relative scroll-mt-20 pl-7 pb-5 sm:pl-10" id={yearAnchor ? "year-" + yearAnchor : undefined} tabIndex={yearAnchor ? -1 : undefined}>
       <div className={`absolute left-2.5 w-3 h-3 rounded-full ${colorClasses[color]} ring-4 ring-white`} />
       <div className="bg-white border border-slate-200 rounded-lg p-4 shadow-sm">
         <div className="flex flex-wrap items-center gap-2 mb-2">
           <Badge variant="outline" className="text-xs font-mono">{date}</Badge>
-          <h4 className="font-semibold text-slate-900">{title}</h4>
+          <h3 className="font-semibold text-slate-900">{title}</h3>
         </div>
         {children}
       </div>
@@ -930,11 +925,11 @@ function LabChart({ title, unit, data, series, reference }: { title: string; uni
   return <div className="min-w-0" role="figure" aria-label={title + " in " + unit}>
     <h3 className="font-semibold text-slate-900 mb-1">{title}</h3>
     <p className="text-xs text-slate-500 mb-3">{unit}{reference !== undefined ? " | Reference line: " + reference : ""}</p>
-    <div className="overflow-x-auto"><div className="h-80 min-w-[560px]">
+    <div className="h-80 min-w-0">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 10, right: 16, left: 0, bottom: 16 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-          <XAxis dataKey="date" tick={{ fontSize: 10 }} angle={-45} textAnchor="end" height={82} minTickGap={12} interval="preserveStartEnd" />
+          <XAxis dataKey="date" tick={{ fontSize: 10 }} angle={-45} textAnchor="end" height={82} minTickGap={20} interval="preserveStartEnd" />
           <YAxis tick={{ fontSize: 11 }} width={46} domain={[0, "auto"]} />
           <Tooltip content={<ClinicalTooltip />} filterNull={false} />
           {series.length > 1 && <Legend />}
@@ -942,6 +937,6 @@ function LabChart({ title, unit, data, series, reference }: { title: string; uni
           {series.map(item => <Line key={item.key} type="linear" dataKey={item.key} name={item.label} stroke={item.color} strokeWidth={2} dot={{ r: 3 }} connectNulls={false} isAnimationActive={false} />)}
         </LineChart>
       </ResponsiveContainer>
-    </div></div>
+    </div>
   </div>
 }

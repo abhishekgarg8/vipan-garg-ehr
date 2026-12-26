@@ -23,8 +23,9 @@ const ast = ts.createSourceFile("page.tsx", read("../app/page.tsx"), ts.ScriptTa
 const body = ast.statements.filter(statement => !ts.isImportDeclaration(statement)).map(statement => statement.getText(ast)).join("\n")
 const code = ts.transpileModule(body, { compilerOptions: { jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText
 const wrappers = Object.fromEntries(["Card", "CardContent", "CardHeader", "CardTitle", "Badge"].map(name => [name, ({ children }) => React.createElement("div", null, children)]))
-const charts = Object.fromEntries(["LineChart", "Line", "XAxis", "YAxis", "CartesianGrid", "Tooltip", "Legend", "ResponsiveContainer", "ReferenceLine", "FileText"].map(name => [name, () => null]))
-const bindings = { React, ...clinical, ...wrappers, ...charts, allReports, Link: ({ children, href }) => React.createElement("a", { href }, children) }
+const charts = Object.fromEntries(["LineChart", "Line", "XAxis", "YAxis", "CartesianGrid", "Tooltip", "Legend", "ResponsiveContainer", "ReferenceLine", "FileText", "Activity", "Printer"].map(name => [name, () => null]))
+// Render every detail section for the source and chronology checks, regardless of the active URL.
+const bindings = { React, HistoryView: ({ children }) => children, ...clinical, ...wrappers, ...charts, allReports, Link: ({ children, href }) => React.createElement("a", { href }, children) }
 const exports = {}
 new Function("exports", ...Object.keys(bindings), code)(exports, ...Object.values(bindings))
 function* elements(node) {
