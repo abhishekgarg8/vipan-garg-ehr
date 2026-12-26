@@ -53,55 +53,31 @@ export default function ReportsPage() {
               </p>
             </div>
 
-            <h2 className="text-lg font-semibold text-slate-900 mb-4">Available Reports</h2>
-            
-            <ul className="space-y-2 mb-8 pb-8 border-b border-slate-200">
-              {reports.map((report) => (
-                <li key={report.id}>
-                  <button
-                    onClick={() => selectReport(report.id)}
-                    aria-pressed={selectedReport === report.id}
-                    data-report-id={report.id}
-                    className={`w-full text-left px-3 py-2 rounded-lg transition-all flex items-center gap-2 text-sm ${
-                      selectedReport === report.id
-                        ? "bg-blue-600 text-white"
-                        : "hover:bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    <span className="font-medium">{report.year}</span>
-                    <span className={selectedReport === report.id ? "text-blue-200" : "text-slate-400"}>•</span>
-                    <span className={selectedReport === report.id ? "text-blue-100" : "text-slate-500"}>{report.date}</span>
-                    <span className={selectedReport === report.id ? "text-blue-200" : "text-slate-400"}>•</span>
-                    <span className="min-w-0 flex-1 break-words">{report.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-
-            {/* Secondary Reports */}
-            <h3 className="text-sm font-semibold text-slate-800 mb-4 uppercase tracking-wide text-slate-600">Secondary Reports</h3>
-            <ul className="space-y-2">
-              {secondaryReports.map((report) => (
-                <li key={report.id}>
-                  <button
-                    onClick={() => selectReport(report.id)}
-                    aria-pressed={selectedReport === report.id}
-                    data-report-id={report.id}
-                    className={`w-full text-left px-3 py-2 rounded-lg transition-all flex items-center gap-2 text-sm ${
-                      selectedReport === report.id
-                        ? "bg-slate-400 text-white"
-                        : "hover:bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    <span className="font-medium">{report.year}</span>
-                    <span className={selectedReport === report.id ? "text-slate-200" : "text-slate-400"}>•</span>
-                    <span className={selectedReport === report.id ? "text-slate-100" : "text-slate-500"}>{report.date}</span>
-                    <span className={selectedReport === report.id ? "text-slate-200" : "text-slate-400"}>•</span>
-                    <span className="min-w-0 flex-1 break-words text-xs">{report.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
+            {[
+              { group: "Available Reports", items: reports },
+              { group: "Secondary Reports", items: secondaryReports },
+            ].map(({ group, items }) => (
+              <section key={group} className="mb-8">
+                <h2 className="text-lg font-semibold text-slate-900 mb-3">{group}</h2>
+                <ul className="space-y-1">
+                  {items.map(report => (
+                    <li key={report.id}>
+                      <button
+                        onClick={() => selectReport(report.id)}
+                        aria-pressed={selectedReport === report.id}
+                        data-report-id={report.id}
+                        className="group w-full rounded-lg px-3 py-2 text-left text-sm text-slate-800 transition-colors hover:bg-slate-100 aria-pressed:bg-blue-600 aria-pressed:text-white"
+                      >
+                        <span className="block text-xs font-medium text-slate-500 group-aria-pressed:text-blue-100">
+                          {report.date} {report.year}
+                        </span>
+                        {report.title}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))}
           </div>
 
           {/* PDF Viewer Section */}
@@ -148,7 +124,7 @@ export default function ReportsPage() {
 
       {/* Footer */}
       <footer className="text-center text-sm text-slate-500 py-8 border-t border-slate-200 mt-8">
-        <p>Medical Reports Archive — {reports.length} Primary + {secondaryReports.length} Secondary Documents • Last Updated: November 2026</p>
+        <p>Medical Reports Archive — {reports.length} Primary + {secondaryReports.length} Secondary Documents • Last Updated: December 2026</p>
       </footer>
     </div>
   )

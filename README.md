@@ -31,6 +31,7 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 - Label interim panels explicitly and retain pending tests as nonnumeric entries. Never carry earlier values forward into an interim panel or infer dates from filenames.
 - `testing/report-sources.json` records PDF hashes and transformations. The July 2026 panel was paginated without changing its report text; the PGI bundle contains original lab pages only, and the original discharge card contains the three relevant source pages.
 - `testing/prepare-report-assets.py` reproduces the reviewed assets from their original Downloads filenames. It requires Python with `pypdf` and the `pdftotext` command. Do not run it against changed source PDFs without reviewing them again.
+- Run `python3 testing/prepare-report-assets.py --iphone-only` to verify or reproduce just the December 2026 import. Use `pypdf==6.12.2` for identical page extractions. The manifest lists the approved inputs, page selections and hashes. See [the import audit](testing/2026-12-26-report-update.md) for the matching decisions.
 - Raw review files, administrative forms, identity documents, and unrelated Downloads files must not be published.
 
 ```bash
