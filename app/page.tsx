@@ -14,7 +14,6 @@ import {
   ReferenceLine,
   type TooltipProps,
 } from "recharts"
-import Link from "next/link"
 import { Activity, FileText, Printer } from "lucide-react"
 import { HistoryView } from "@/components/history-view"
 import "./medical-history.css"
@@ -126,9 +125,9 @@ export default function MedicalHistory() {
             <button type="button" onClick={() => window.print()} aria-label="Print summary">
               <Printer size={17} aria-hidden="true" /><span>Print summary</span>
             </button>
-            <Link href="/reports" aria-label={`PDF reports, ${allReports.length} files`}>
+            <a href="/reports" aria-label={`PDF reports, ${allReports.length} files`}>
               <FileText size={17} aria-hidden="true" /><span>PDF reports</span><span className="file-count">{allReports.length} files</span>
-            </Link>
+            </a>
           </div>
         </div>
       </header>

@@ -2,7 +2,6 @@
 
 import { useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import Link from "next/link"
 import { FileText, ArrowLeft, ExternalLink } from "lucide-react"
 
 import { allReports, reports, secondaryReports } from "@/lib/reports"
@@ -31,13 +30,14 @@ export default function ReportsPage() {
       {/* Navigation */}
       <nav className="bg-white border-b border-slate-200 py-3 px-4 sticky top-0 z-40">
         <div className="max-w-6xl mx-auto flex items-center gap-4">
-          <Link
+          {/* Start at the summary even when the previous route was a bookmarked history section. */}
+          <a
             href="/"
             className="text-sm px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors flex items-center gap-1"
           >
             <ArrowLeft className="w-4 h-4" />
             Medical History
-          </Link>
+          </a>
           <span className="text-sm px-3 py-1 rounded-full bg-blue-600 text-white">Reports</span>
         </div>
       </nav>
