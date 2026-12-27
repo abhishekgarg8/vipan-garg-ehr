@@ -80,7 +80,9 @@ function ReportViewer({ match }: { match: ReportMatch }) {
   ))
   const current = locations[position]?.event ?? match.event
   const page = locations[position]?.page ?? 1
-  const url = report.file + "#page=" + page
+  // A full-size lab sheet can otherwise open with the result columns off screen.
+  const narrow = window.matchMedia("(max-width: 840px)").matches
+  const url = report.file + "#page=" + page + (narrow ? "&view=FitH" : "")
 
   useLayoutEffect(() => {
     const viewer = dialog.current!
