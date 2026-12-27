@@ -27,6 +27,7 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 ## Clinical Records and Verification
 
 - `lib/reports.ts` is the shared PDF catalog for the archive and home-page count.
+- Add a matching entry in `lib/report-index-early.ts` (through 2024) or `lib/report-index-recent.ts` (2025 onward) for each catalog ID. Record each dated study separately, even within a single file. Use the printed study or requisition date, a separate issue date when available, and the first physical PDF page for each completed test. Use `end` only for a continuous visit. Keep pending tests out of the searchable results.
 - `lib/clinical-data.ts` preserves specimen/requisition dates, reported dates, raw values, units, qualifiers, and source-page links. Do not turn reporting limits into numeric measurements or infer missing results.
 - Label interim panels explicitly and retain pending tests as nonnumeric entries. Never carry earlier values forward into an interim panel or infer dates from filenames.
 - `testing/report-sources.json` records PDF hashes and transformations. The July 2026 panel was paginated without changing its report text; the PGI bundle contains original lab pages only, and the original discharge card contains the three relevant source pages.
